@@ -3,449 +3,751 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Quant XAUS v5.1 - IA Auto + Controle Remoto MT5</title>
+  <title>Radar Quantitativo Institutional | WIN$ · XAUUSD · BTCUSD</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card-panel {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      border: 1px solid #1e293b;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-6 font-sans">
-  <div class="max-w-6xl mx-auto">
-    <!-- Cabeçalho -->
-    <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-4 mb-6 gap-4">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-amber-400">RADAR QUANTITATIVO XAUS v5.1</h1>
-        <p class="text-sm text-slate-400">Agente IA Automático (60s) • Controle Remoto MT5 • Order Flow (Volume + Delta)</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Botão Ligar/Pausar Robô MT5 -->
-        <button id="btn-robo-mt5" onclick="alternarRoboMT5()" class="py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold tracking-wide transition shadow-lg">
-          ROBÔ MT5: PAUSADO
-        </button>
+<body class="min-h-screen flex flex-col">
 
-        <!-- Botão Análise IA (Manual + Contagem Automática 60s) -->
-        <button id="btn-forcar-ia" onclick="consultarAgenteIA(true)" class="py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-          ANÁLISE IA (60s)
-        </button>
-
-        <!-- Botão Som -->
-        <button id="btn-som" onclick="alternarSom()" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
-          SOM ATIVADO (ON)
-        </button>
-
-        <div class="text-right">
-          <span id="status-api" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400">
-            CONECTANDO...
-          </span>
-          <p id="ultima-atualizacao" class="text-xs text-slate-500 mt-1">Aguardando dados...</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card Dinâmico: Copiloto Agente IA -->
-    <div id="card-ia" class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-5 mb-6 transition-all duration-300">
-      <div class="flex flex-wrap justify-between items-center gap-3 mb-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold tracking-wider">COPILOTO IA</span>
-          <span id="ia-permissao" class="text-sm font-bold text-slate-200">AGUARDANDO...</span>
-          <span id="ia-ativo" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">FOCO: NENHUM</span>
-          <span id="ia-estrategia" class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">MODO: --</span>
-        </div>
-        <div class="flex items-center gap-4 text-xs text-slate-400">
-          <span id="ia-timer">Próxima varredura IA: 60s</span>
-          <span id="ia-confianca" class="font-semibold text-indigo-300">Confiança IA: 0%</span>
-        </div>
-      </div>
-      <p id="ia-justificativa" class="text-sm text-slate-300">Iniciando varredura automática entre Order Flow, Z-Score e fluxo institucional...</p>
-    </div>
-
-    <!-- Banner de Alerta Sonoro / Gatilho -->
-    <div id="banner-alerta" class="hidden mb-6 p-4 rounded-2xl border flex items-center justify-between transition-all duration-300">
+  <!-- CABEÇALHO EXECUTIVO -->
+  <header class="border-b border-slate-800 bg-[#0b1120]/95 sticky top-0 z-30 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <!-- Identidade -->
       <div class="flex items-center gap-3">
-        <span id="alerta-badge" class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider">SINAL</span>
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-fuchsia-600 flex items-center justify-center font-bold text-white shadow-lg">
+          QF
+        </div>
         <div>
-          <h3 id="alerta-titulo" class="font-bold text-base">Oportunidade Detectada</h3>
-          <p id="alerta-subtitulo" class="text-xs opacity-80">Z-Score + Order Flow em confluência.</p>
-        </div>
-      </div>
-      <button onclick="fecharAlerta()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300">
-        Limpar Alerta
-      </button>
-    </div>
-
-    <!-- Métricas Globais (Ratios e Paridades) -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase font-semibold">PAXG / GOLD RATIO</p>
-        <p id="paxg-ratio" class="text-2xl font-bold text-amber-400 mt-1">--</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase font-semibold">XAUT / GOLD RATIO</p>
-        <p id="xaut-ratio" class="text-2xl font-bold text-amber-400 mt-1">--</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase font-semibold">RAZÃO OURO / PRATA</p>
-        <p id="xau-xag-ratio" class="text-2xl font-bold text-slate-200 mt-1">--</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <p class="text-xs text-slate-400 uppercase font-semibold">1 BTC EM OURO</p>
-        <p id="btc-oz" class="text-2xl font-bold text-sky-400 mt-1">-- oz</p>
-      </div>
-    </div>
-
-    <!-- Cards de Confluência + Order Flow por Ativo -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-      <!-- XAUUSD -->
-      <div id="card-xau" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 transition-all duration-300">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-bold text-amber-400">XAUUSD (Ouro)</h2>
-          <span id="xau-zscore" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">Z-M1: --</span>
-        </div>
-        <div class="flex justify-between items-center text-xs bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-2 mb-4">
-          <span id="xau-flow" class="font-bold text-slate-400">FLOW: NEUTRO</span>
-          <span id="xau-poc" class="text-amber-300 font-mono">POC: 0.00</span>
-        </div>
-        <div class="mb-3">
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-400">Score de Confluência</span>
-            <span id="xau-score" class="font-bold">0.0 / 100</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base md:text-lg font-bold tracking-tight text-white">RADAR QUANTITATIVO ORDER FLOW</h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono-num font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              PRODUÇÃO v6.0
+            </span>
           </div>
-          <div class="w-full bg-slate-800 rounded-full h-2.5">
-            <div id="xau-bar" class="bg-amber-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center">
-          <span class="text-xs text-slate-400">Status</span>
-          <span id="xau-sinal" class="text-sm font-extrabold tracking-wide text-slate-300">NEUTRO</span>
+          <p class="text-xs text-slate-400">Volume Profile (POC/HVN/LVN) · Delta · Footprint Imbalance · Agente IA</p>
         </div>
       </div>
 
-      <!-- BTCUSD -->
-      <div id="card-btc" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 transition-all duration-300">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-bold text-orange-400">BTCUSD (Bitcoin)</h2>
-          <span id="btc-zscore" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">Z-M1: --</span>
-        </div>
-        <div class="flex justify-between items-center text-xs bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-2 mb-4">
-          <span id="btc-flow" class="font-bold text-slate-400">FLOW: NEUTRO</span>
-          <span id="btc-poc" class="text-amber-300 font-mono">POC: 0.00</span>
-        </div>
-        <div class="mb-3">
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-400">Score de Confluência</span>
-            <span id="btc-score" class="font-bold">0.0 / 100</span>
-          </div>
-          <div class="w-full bg-slate-800 rounded-full h-2.5">
-            <div id="btc-bar" class="bg-orange-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center">
-          <span class="text-xs text-slate-400">Status</span>
-          <span id="btc-sinal" class="text-sm font-extrabold tracking-wide text-slate-300">NEUTRO</span>
-        </div>
+      <!-- Seletor dos 3 Ativos -->
+      <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button onclick="selecionarAtivo('WIN$')" id="btn-ativo-WIN$"
+          class="px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center gap-2">
+          <span>WIN$ B3</span>
+          <span id="dot-WIN$" class="w-2 h-2 rounded-full bg-slate-600"></span>
+        </button>
+        <button onclick="selecionarAtivo('XAUUSD')" id="btn-ativo-XAUUSD"
+          class="px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center gap-2">
+          <span>XAUUSD</span>
+          <span id="dot-XAUUSD" class="w-2 h-2 rounded-full bg-slate-600"></span>
+        </button>
+        <button onclick="selecionarAtivo('BTCUSD')" id="btn-ativo-BTCUSD"
+          class="px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center gap-2">
+          <span>BTCUSD</span>
+          <span id="dot-BTCUSD" class="w-2 h-2 rounded-full bg-slate-600"></span>
+        </button>
       </div>
 
-      <!-- XAGUSD -->
-      <div id="card-xag" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 transition-all duration-300">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-bold text-slate-300">XAGUSD (Prata)</h2>
-          <span id="xag-zscore" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">Z-M1: --</span>
-        </div>
-        <div class="flex justify-between items-center text-xs bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-2 mb-4">
-          <span id="xag-flow" class="font-bold text-slate-400">FLOW: NEUTRO</span>
-          <span id="xag-poc" class="text-amber-300 font-mono">POC: 0.00</span>
-        </div>
-        <div class="mb-3">
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-400">Score de Confluência</span>
-            <span id="xag-score" class="font-bold">0.0 / 100</span>
-          </div>
-          <div class="w-full bg-slate-800 rounded-full h-2.5">
-            <div id="xag-bar" class="bg-slate-300 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center">
-          <span class="text-xs text-slate-400">Status</span>
-          <span id="xag-sinal" class="text-sm font-extrabold tracking-wide text-slate-300">NEUTRO</span>
-        </div>
+      <!-- Controles Globais e Chave Remota MT5 -->
+      <div class="flex items-center gap-3">
+        <button onclick="acionarAgenteIA(true)" id="btn-sync-ia"
+          class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-2">
+          <span id="icon-sync">↻</span>
+          <span>Atualizar IA</span>
+        </button>
+
+        <button onclick="solicitarToggleRobo()" id="btn-robo-remoto"
+          class="px-4 py-2 rounded-lg font-bold text-xs md:text-sm border transition flex items-center gap-2 shadow-md">
+          <span id="robo-led" class="w-2.5 h-2.5 rounded-full"></span>
+          <span id="robo-texto">CARREGANDO...</span>
+        </button>
       </div>
     </div>
+  </header>
 
-    <!-- Log Histórico de Gatilhos -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Histórico de Gatilhos Autorizados (IA + Order Flow)</h3>
-        <button onclick="limparHistorico()" class="text-xs text-slate-500 hover:text-slate-300">Limpar Histórico</button>
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 space-y-4">
+
+    <!-- VISÃO GERAL DOS 3 ATIVOS (CARDS RÁPIDOS) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3" id="cards-resumo">
+      <!-- Preenchido via JS -->
+    </section>
+
+    <!-- BANNER DO COPILOTO IA DO ATIVO SELECIONADO -->
+    <section id="banner-ia" class="card-panel rounded-xl p-4 border-l-4 border-l-amber-500 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono-num uppercase tracking-wider text-slate-400">VEREDITO COPILOTO IA ·</span>
+          <span id="ia-ativo-titulo" class="text-sm font-bold text-white">WIN$</span>
+          <span id="ia-badge-sinal" class="px-2.5 py-0.5 rounded text-xs font-bold font-mono-num bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            AGUARDANDO
+          </span>
+          <span id="ia-badge-sweep" class="px-2 py-0.5 rounded text-[11px] font-mono-num bg-slate-800 text-slate-300 border border-slate-700">
+            STATUS: AGUARDANDO
+          </span>
+        </div>
+        <p id="ia-motivo" class="text-sm text-slate-200 font-medium">
+          Conectando ao Supabase e lendo telemetria institucional...
+        </p>
       </div>
-      <div id="lista-historico" class="space-y-2 text-xs text-slate-300 max-h-40 overflow-y-auto">
-        <p class="text-slate-500 italic">Nenhum gatilho disparado nesta sessão.</p>
+
+      <div class="flex items-center gap-4 shrink-0">
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400 uppercase">Confiança IA</div>
+          <div id="ia-confianca" class="text-xl font-bold font-mono-num text-white">0%</div>
+        </div>
+        <div class="h-10 w-px bg-slate-800"></div>
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400 uppercase">Último Ping MT5</div>
+          <div id="ia-ping" class="text-xs font-mono-num text-slate-300">--:--:--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÉTRICAS DE ORDER FLOW DO ATIVO SELECIONADO -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div class="card-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-slate-400 uppercase">Preço Atual</div>
+        <div id="kpi-preco" class="text-xl font-bold font-mono-num text-white mt-1">--</div>
+        <div id="kpi-sessao" class="text-[11px] text-slate-400 mt-0.5">Sessão --</div>
+      </div>
+
+      <div class="card-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-fuchsia-400 uppercase font-semibold">POC (Point of Control)</div>
+        <div id="kpi-poc" class="text-xl font-bold font-mono-num text-fuchsia-400 mt-1">--</div>
+        <div id="kpi-dist-poc" class="text-[11px] text-slate-400 mt-0.5">Distância: --</div>
+      </div>
+
+      <div class="card-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-slate-400 uppercase">Delta Líquido</div>
+        <div id="kpi-delta" class="text-xl font-bold font-mono-num text-emerald-400 mt-1">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Agressão Ask vs Bid</div>
+      </div>
+
+      <div class="card-panel rounded-xl p-3.5">
+        <div class="text-[11px] text-slate-400 uppercase">Footprint Imbalance</div>
+        <div id="kpi-imb" class="text-xl font-bold font-mono-num text-amber-400 mt-1">0.0x</div>
+        <div id="kpi-imb-lado" class="text-[11px] text-slate-400 mt-0.5">Lado: NEUTRO</div>
+      </div>
+
+      <div class="card-panel rounded-xl p-3.5 col-span-2 md:col-span-1">
+        <div class="text-[11px] text-slate-400 uppercase">Elasticidade Z-Score</div>
+        <div id="kpi-zscore" class="text-xl font-bold font-mono-num text-sky-400 mt-1">0.00</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Gatilho Extremo: ±1.55</div>
+      </div>
+    </section>
+
+    <!-- ÁREA GRÁFICA PRINCIPAL: CANDLES M1 + VOLUME/DELTA PROFILE + FOOTPRINT LADDER -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- Canvas M1 + Dual Profile (8 colunas) -->
+      <div class="xl:col-span-8 card-panel rounded-xl p-4 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span id="chart-titulo">GRÁFICO M1 + VOLUME & DELTA PROFILE</span>
+              <span id="feed-status-badge" class="px-2 py-0.5 text-[10px] font-mono-num rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                AGUARDANDO FEED MT5
+              </span>
+            </h2>
+            <p class="text-xs text-slate-400">POC (Magenta) · Alto Volume HVN (Laranja) · Delta Comprador (Verde) / Vendedor (Roxo)</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono-num">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#da70d6]"></span> POC</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#f97316]"></span> HVN</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span> +Delta</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#a855f7]"></span> -Delta</span>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[430px] bg-[#070b13] rounded-lg border border-slate-800/80 overflow-hidden">
+          <canvas id="orderflowCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- Footprint Ladder SELL x BUY (4 colunas) -->
+      <div class="xl:col-span-4 card-panel rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">FOOTPRINT LADDER (VELA ATUAL)</h2>
+            <p class="text-xs text-slate-400">Agressão por degrau de preço (BID × ASK)</p>
+          </div>
+          <span id="degrau-badge" class="px-2 py-1 rounded bg-slate-800 text-[11px] font-mono-num text-slate-300 border border-slate-700">
+            Degrau: --
+          </span>
+        </div>
+
+        <div class="grid grid-cols-4 text-[11px] font-mono-num font-bold text-slate-400 pb-2 border-b border-slate-800 px-2">
+          <div>PREÇO</div>
+          <div class="text-right text-rose-400">SELL (BID)</div>
+          <div class="text-right text-emerald-400">BUY (ASK)</div>
+          <div class="text-right">STATUS</div>
+        </div>
+
+        <div id="footprint-lista" class="flex-1 overflow-y-auto scrollbar-thin divide-y divide-slate-800/60 max-h-[385px] font-mono-num text-xs">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONFIRMAÇÃO ANTES DE PAUSAR O ROBÔ -->
+  <div id="modal-confirmacao" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold text-lg">
+          !
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Pausar Operação Remota?</h3>
+          <p class="text-xs text-slate-400">Ativo: <span id="modal-ativo-nome" class="font-bold text-white">WIN$</span></p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Ao pausar, o Expert Advisor no MetaTrader 5 suspenderá imediatamente novas aberturas de ordens para este ativo até que você reative a chave.
+      </p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+          Cancelar
+        </button>
+        <button onclick="confirmarPausaRobo()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
+          Confirmar Pausa
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://mnnjdxtqurcamyjbxbnz.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_298sbZg8l7mnS1wub9oyqg_GIhTwHXb";
+    // =========================================================================
+    // CONFIGURAÇÃO DE PRODUÇÃO (SUPABASE)
+    // =========================================================================
+    const SUPABASE_URL = 'https://mnnjdxtqurcamyjbxbnz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_298sbZg8l7mnS1wub9oyqg_GIhTwHXb';
 
-    let somAtivado = true;
-    let roboAtivoEstado = false;
-    let segundosParaProximaIA = 60;
-    let consultandoIA = false;
-    let ultimoEstado = { xau: "NEUTRO", btc: "NEUTRO", xag: "NEUTRO", ia: "BLOQUEADO" };
-    let historico = [];
+    const HEADERS_SB = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json'
+    };
 
-    function tocarAlertaSonoro(tipo) {
-      if (!somAtivado) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(tipo === "COMPRA" ? 880 : 520, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(tipo === "COMPRA" ? 1180 : 380, ctx.currentTime + 0.25);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {}
-    }
+    const META_ATIVOS = {
+      'WIN$':   { nome: 'Mini Índice B3', decimals: 0, degrau: '50 pts', sessao: 'B3 · 09:05 - 17:30 BRT' },
+      'XAUUSD': { nome: 'Ouro Spot (Gold)', decimals: 2, degrau: '$0.50', sessao: 'Londres / NY · 04:00 - 18:00 BRT' },
+      'BTCUSD': { nome: 'Bitcoin (Crypto)', decimals: 2, degrau: '$25.00', sessao: 'Mercado Global · 24/7' }
+    };
 
-    function alternarSom() {
-      somAtivado = !somAtivado;
-      const btn = document.getElementById("btn-som");
-      btn.textContent = somAtivado ? "SOM ATIVADO (ON)" : "SOM MUDO (OFF)";
-      btn.className = somAtivado
-        ? "py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
-        : "py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-semibold transition";
-      if (somAtivado) tocarAlertaSonoro("COMPRA");
-    }
+    let ativoSelecionado = 'WIN$';
+    let dadosTelemetria = {};
+    let dadosControle = {};
+    let cicloIA = 0;
 
-    function atualizarVisualBotaoRobo(ativo) {
-      roboAtivoEstado = !!ativo;
-      const btn = document.getElementById("btn-robo-mt5");
-      if (roboAtivoEstado) {
-        btn.textContent = "ROBÔ MT5: ATIVO (ON)";
-        btn.className = "py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold tracking-wide transition shadow-lg shadow-emerald-500/20";
-      } else {
-        btn.textContent = "ROBÔ MT5: PAUSADO";
-        btn.className = "py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold tracking-wide transition shadow-lg";
-      }
-    }
+    // =========================================================================
+    // INICIALIZAÇÃO E LOOP DE ATUALIZAÇÃO (3 SEGUNDOS)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      atualizarBotoesAtivo();
+      await carregarDadosSupabase();
+      await acionarAgenteIA(false);
 
-    async function alternarRoboMT5() {
-      const novoEstado = !roboAtivoEstado;
-      const btn = document.getElementById("btn-robo-mt5");
-      btn.textContent = "ENVIANDO...";
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/radar_xaus?id=eq.1`, {
-          method: "PATCH",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({ robo_ativo: novoEstado })
-        });
-        if (res.ok) {
-          atualizarVisualBotaoRobo(novoEstado);
-          tocarAlertaSonoro(novoEstado ? "COMPRA" : "VENDA");
+      setInterval(async () => {
+        await carregarDadosSupabase();
+        cicloIA++;
+        // Aciona o Agente IA na Vercel a cada 9 segundos (3 ciclos)
+        if (cicloIA % 3 === 0) {
+          await acionarAgenteIA(false);
         }
-      } catch (e) {
-        atualizarVisualBotaoRobo(roboAtivoEstado);
-      }
+      }, 3000);
+
+      window.addEventListener('resize', renderizarCanvas);
+    });
+
+    function selecionarAtivo(ativo) {
+      ativoSelecionado = ativo;
+      atualizarBotoesAtivo();
+      renderizarInterface();
     }
 
-    async function consultarAgenteIA(manual = false) {
-      if (consultandoIA) return;
-      consultandoIA = true;
-      const btn = document.getElementById("btn-forcar-ia");
-      btn.textContent = "ANALISANDO IA...";
-      try {
-        await fetch("/api/agente-ia");
-        segundosParaProximaIA = 60;
-        await atualizarPainel();
-      } catch (e) {
-        console.error("Erro ao consultar Agente IA:", e);
-      } finally {
-        consultandoIA = false;
-        btn.textContent = "ANÁLISE IA (60s)";
-      }
-    }
-
-    function dispararBanner(ativo, direcao, score, zscore, flow) {
-      const banner = document.getElementById("banner-alerta");
-      const badge = document.getElementById("alerta-badge");
-      const titulo = document.getElementById("alerta-titulo");
-      const sub = document.getElementById("alerta-subtitulo");
-
-      banner.classList.remove("hidden", "bg-emerald-950/90", "border-emerald-500", "text-emerald-200", "bg-rose-950/90", "border-rose-500", "text-rose-200");
-      if (direcao === "COMPRA") {
-        banner.classList.add("bg-emerald-950/90", "border-emerald-500", "text-emerald-200");
-        badge.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950";
-      } else {
-        banner.classList.add("bg-rose-950/90", "border-rose-500", "text-rose-200");
-        badge.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-rose-500 text-white";
-      }
-
-      badge.textContent = direcao;
-      titulo.textContent = `GATILHO EXECUTADO: ${ativo} → ${direcao}`;
-      sub.textContent = `Score: ${score.toFixed(1)} | Z-M1: ${zscore.toFixed(2)} | Flow: ${flow} | ${new Date().toLocaleTimeString()}`;
-
-      historico.unshift({
-        hora: new Date().toLocaleTimeString(),
-        ativo, direcao, score: score.toFixed(1), flow
-      });
-      renderizarHistorico();
-      tocarAlertaSonoro(direcao);
-    }
-
-    function fecharAlerta() {
-      document.getElementById("banner-alerta").classList.add("hidden");
-    }
-
-    function limparHistorico() {
-      historico = [];
-      renderizarHistorico();
-    }
-
-    function renderizarHistorico() {
-      const el = document.getElementById("lista-historico");
-      if (!historico.length) {
-        el.innerHTML = `<p class="text-slate-500 italic">Nenhum gatilho disparado nesta sessão.</p>`;
-        return;
-      }
-      el.innerHTML = historico.slice(0, 15).map(item => `
-        <div class="flex justify-between items-center py-1.5 px-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-          <span><strong class="text-slate-400">${item.hora}</strong> • ${item.ativo} <span class="text-amber-300">[${item.flow}]</span></span>
-          <span class="font-bold ${item.direcao === 'COMPRA' ? 'text-emerald-400' : 'text-rose-400'}">${item.direcao} (${item.score}/100)</span>
-        </div>
-      `).join("");
-    }
-
-    function formatarFlow(flowStr) {
-      if (!flowStr || flowStr === "NEUTRO") return { texto: "NEUTRO", classe: "font-bold text-slate-400" };
-      if (flowStr === "ABSORBED_BUY") return { texto: "ABSORÇÃO COMPRA", classe: "font-extrabold text-emerald-400" };
-      if (flowStr === "ABSORBED_SELL") return { texto: "ABSORÇÃO VENDA", classe: "font-extrabold text-rose-400" };
-      return { texto: flowStr, classe: "font-bold text-amber-300" };
-    }
-
-    function formatarCard(prefixo, nomeCompleto, chaveEstado, score, zscore, sinal, flow, poc) {
-      const scoreVal = Number(score || 0);
-      const zVal = Number(zscore || 0);
-      const pocVal = Number(poc || 0);
-      const estadoAtual = (sinal || "NEUTRO").toUpperCase();
-
-      document.getElementById(`${prefixo}-score`).textContent = `${scoreVal.toFixed(1)} / 100`;
-      document.getElementById(`${prefixo}-zscore`).textContent = `Z-M1: ${zVal.toFixed(2)}`;
-      document.getElementById(`${prefixo}-bar`).style.width = `${Math.min(100, Math.max(0, scoreVal))}%`;
-      document.getElementById(`${prefixo}-poc`).textContent = `POC: ${pocVal.toFixed(2)}`;
-
-      const f = formatarFlow(flow);
-      const flowEl = document.getElementById(`${prefixo}-flow`);
-      flowEl.textContent = f.texto;
-      flowEl.className = f.classe;
-
-      const sinalEl = document.getElementById(`${prefixo}-sinal`);
-      const cardEl = document.getElementById(`card-${prefixo}`);
-
-      cardEl.classList.remove("border-emerald-500", "shadow-lg", "shadow-emerald-500/10", "border-rose-500", "shadow-rose-500/10");
-      cardEl.classList.add("border-slate-800");
-
-      if (estadoAtual.includes("COMPRA")) {
-        sinalEl.textContent = ">>> COMPRA <<<";
-        sinalEl.className = "text-sm font-extrabold tracking-wide text-emerald-400";
-        cardEl.classList.remove("border-slate-800");
-        cardEl.classList.add("border-emerald-500", "shadow-lg", "shadow-emerald-500/10");
-      } else if (estadoAtual.includes("VENDA")) {
-        sinalEl.textContent = ">>> VENDA <<<";
-        sinalEl.className = "text-sm font-extrabold tracking-wide text-rose-400";
-        cardEl.classList.remove("border-slate-800");
-        cardEl.classList.add("border-rose-500", "shadow-lg", "shadow-rose-500/10");
-      } else {
-        sinalEl.textContent = "NEUTRO";
-        sinalEl.className = "text-sm font-extrabold tracking-wide text-slate-300";
-      }
-
-      if (ultimoEstado[chaveEstado] !== estadoAtual) {
-        if (estadoAtual.includes("COMPRA")) dispararBanner(nomeCompleto, "COMPRA", scoreVal, zVal, f.texto);
-        else if (estadoAtual.includes("VENDA")) dispararBanner(nomeCompleto, "VENDA", scoreVal, zVal, f.texto);
-        ultimoEstado[chaveEstado] = estadoAtual;
-      }
-    }
-
-    async function atualizarPainel() {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/radar_xaus?id=eq.1&select=*`, {
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        });
-        const rows = await res.json();
-        if (!rows || !rows.length) return;
-        const d = rows[0];
-
-        atualizarVisualBotaoRobo(d.robo_ativo);
-
-        document.getElementById("status-api").textContent = `API: ${d.status_api || "ONLINE"}`;
-        document.getElementById("ultima-atualizacao").textContent = `Atualizado: ${d.updated_at || "agora"}`;
-
-        document.getElementById("paxg-ratio").textContent = Number(d.paxg_ratio || 0).toFixed(4);
-        document.getElementById("xaut-ratio").textContent = Number(d.xaut_ratio || 0).toFixed(4);
-        document.getElementById("xau-xag-ratio").textContent = Number(d.xau_xag_ratio || 0).toFixed(2);
-        document.getElementById("btc-oz").textContent = `${Number(d.btc_oz || 0).toFixed(2)} oz`;
-
-        // Atualiza Card da IA
-        const iaPerm = d.ia_permissao || "BLOQUEADO";
-        const iaPermEl = document.getElementById("ia-permissao");
-        const cardIa = document.getElementById("card-ia");
-        iaPermEl.textContent = iaPerm;
-        document.getElementById("ia-ativo").textContent = `FOCO: ${d.ia_ativo_alvo || "NENHUM"}`;
-        document.getElementById("ia-estrategia").textContent = `MODO: ${d.ia_estrategia || "GRADE_LIMIT"}`;
-        document.getElementById("ia-confianca").textContent = `Confiança IA: ${d.ia_confianca || 0}%`;
-        document.getElementById("ia-justificativa").textContent = d.ia_justificativa || "Aguardando análise...";
-
-        cardIa.classList.remove("border-emerald-500", "border-rose-500", "border-indigo-500/30");
-        if (iaPerm === "LIBERADO_COMPRA") {
-          iaPermEl.className = "text-sm font-extrabold text-emerald-400";
-          cardIa.classList.add("border-emerald-500");
-        } else if (iaPerm === "LIBERADO_VENDA") {
-          iaPermEl.className = "text-sm font-extrabold text-rose-400";
-          cardIa.classList.add("border-rose-500");
+    function atualizarBotoesAtivo() {
+      ['WIN$', 'XAUUSD', 'BTCUSD'].forEach(sym => {
+        const btn = document.getElementById(`btn-ativo-${sym}`);
+        if (sym === ativoSelecionado) {
+          btn.className = 'px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 shadow';
         } else {
-          iaPermEl.className = "text-sm font-bold text-slate-300";
-          cardIa.classList.add("border-indigo-500/30");
+          btn.className = 'px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center gap-2 text-slate-400 hover:text-white';
+        }
+      });
+    }
+
+    // =========================================================================
+    // LEITURA DO SUPABASE
+    // =========================================================================
+    async function carregarDadosSupabase() {
+      try {
+        const [resTel, resCtrl] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/telemetria_orderflow?select=*`, { headers: HEADERS_SB }),
+          fetch(`${SUPABASE_URL}/rest/v1/controle_robo?select=*`, { headers: HEADERS_SB })
+        ]);
+
+        if (resTel.ok) {
+          const listaTel = await resTel.json();
+          listaTel.forEach(item => { dadosTelemetria[item.ativo] = item; });
+        }
+        if (resCtrl.ok) {
+          const listaCtrl = await resCtrl.json();
+          listaCtrl.forEach(item => { dadosControle[item.ativo] = item; });
         }
 
-        if (ultimoEstado.ia !== iaPerm && iaPerm.startsWith("LIBERADO")) {
-          tocarAlertaSonoro(iaPerm.includes("COMPRA") ? "COMPRA" : "VENDA");
-        }
-        ultimoEstado.ia = iaPerm;
-
-        formatarCard("xau", "XAUUSD (Ouro)", "xau", d.xau_score, d.xau_zscore, d.xau_sinal, d.xau_absorcao, d.xau_poc);
-        formatarCard("btc", "BTCUSD (Bitcoin)", "btc", d.btc_score, d.btc_zscore, d.btc_sinal, d.btc_absorcao, d.btc_poc);
-        formatarCard("xag", "XAGUSD (Prata)", "xag", d.xag_score, d.xag_zscore, d.xag_sinal, d.xag_absorcao, d.xag_poc);
-      } catch (err) {
-        document.getElementById("status-api").textContent = "ERRO CONEXÃO";
+        renderizarInterface();
+      } catch (e) {
+        console.error('Erro ao ler Supabase:', e);
       }
     }
 
-    // Inicia leitura imediata + dispara 1ª análise da IA
-    atualizarPainel();
-    consultarAgenteIA(false);
-
-    // Atualiza métricas do Supabase a cada 2 segundos
-    setInterval(atualizarPainel, 2000);
-
-    // Contagem regressiva e disparo automático da IA a cada 60 segundos
-    setInterval(() => {
-      segundosParaProximaIA--;
-      if (segundosParaProximaIA <= 0) {
-        segundosParaProximaIA = 60;
-        consultarAgenteIA(false);
+    // =========================================================================
+    // CHAMADA AO AGENTE IA NA VERCEL (/api/agente-ia)
+    // =========================================================================
+    async function acionarAgenteIA(manual) {
+      const icon = document.getElementById('icon-sync');
+      if (manual && icon) icon.classList.add('animate-spin');
+      try {
+        await fetch('/api/agente-ia');
+        if (manual) await carregarDadosSupabase();
+      } catch (e) {
+        console.warn('Aviso ao chamar /api/agente-ia:', e);
+      } finally {
+        if (manual && icon) setTimeout(() => icon.classList.remove('animate-spin'), 400);
       }
-      document.getElementById("ia-timer").textContent = `Próxima varredura IA: ${segundosParaProximaIA}s`;
-    }, 1000);
+    }
+
+    // =========================================================================
+    // CHAVE REMOTA DO ROBÔ (COM CONFIRMAÇÃO PARA PAUSAR)
+    // =========================================================================
+    function solicitarToggleRobo() {
+      const ctrl = dadosControle[ativoSelecionado];
+      const estaAtivo = ctrl ? Boolean(ctrl.robo_ativo) : true;
+
+      if (estaAtivo) {
+        document.getElementById('modal-ativo-nome').textContent = `${ativoSelecionado} (${META_ATIVOS[ativoSelecionado].nome})`;
+        const modal = document.getElementById('modal-confirmacao');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        alterarEstadoRobo(true);
+      }
+    }
+
+    function fecharModal() {
+      const modal = document.getElementById('modal-confirmacao');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmarPausaRobo() {
+      fecharModal();
+      await alterarEstadoRobo(false);
+    }
+
+    async function alterarEstadoRobo(novoEstado) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/controle_robo?ativo=eq.${encodeURIComponent(ativoSelecionado)}`, {
+          method: 'PATCH',
+          headers: HEADERS_SB,
+          body: JSON.stringify({ robo_ativo: novoEstado, atualizado_em: new Date().toISOString() })
+        });
+        await carregarDadosSupabase();
+      } catch (e) {
+        console.error('Erro ao atualizar controle_robo:', e);
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DA INTERFACE
+    // =========================================================================
+    function formatarPreco(valor, sym) {
+      const dec = META_ATIVOS[sym]?.decimals ?? 2;
+      return Number(valor || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function isOnline(row) {
+      if (!row || !row.atualizado_em) return false;
+      const diffSeg = (Date.now() - new Date(row.atualizado_em).getTime()) / 1000;
+      return diffSeg <= 180 && Number(row.preco_atual) > 0;
+    }
+
+    function renderizarInterface() {
+      renderizarCardsResumo();
+
+      const row = dadosTelemetria[ativoSelecionado] || {};
+      const ctrl = dadosControle[ativoSelecionado] || { robo_ativo: true };
+      const meta = META_ATIVOS[ativoSelecionado];
+      const online = isOnline(row);
+
+      // Botão Remoto MT5
+      const btnRobo = document.getElementById('btn-robo-remoto');
+      const ledRobo = document.getElementById('robo-led');
+      const txtRobo = document.getElementById('robo-texto');
+      if (ctrl.robo_ativo) {
+        btnRobo.className = 'px-4 py-2 rounded-lg font-bold text-xs md:text-sm border transition flex items-center gap-2 shadow-md bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25';
+        ledRobo.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        txtRobo.textContent = `ROBÔ ${ativoSelecionado}: ATIVO`;
+      } else {
+        btnRobo.className = 'px-4 py-2 rounded-lg font-bold text-xs md:text-sm border transition flex items-center gap-2 shadow-md bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25';
+        ledRobo.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        txtRobo.textContent = `ROBÔ ${ativoSelecionado}: PAUSADO`;
+      }
+
+      // Banner IA
+      const sinal = (row.sinal_ia || 'AGUARDANDO').toUpperCase();
+      const banner = document.getElementById('banner-ia');
+      const badgeSinal = document.getElementById('ia-badge-sinal');
+
+      document.getElementById('ia-ativo-titulo').textContent = `${ativoSelecionado} · ${meta.nome}`;
+      document.getElementById('ia-badge-sweep').textContent = `FLUXO: ${row.sweep_status || 'AGUARDANDO'}`;
+      document.getElementById('ia-motivo').textContent = row.motivo_ia || 'Aguardando telemetria...';
+      document.getElementById('ia-confianca').textContent = `${row.confianca_ia || 0}%`;
+      document.getElementById('ia-ping').textContent = row.atualizado_em
+        ? new Date(row.atualizado_em).toLocaleTimeString('pt-BR')
+        : '--:--:--';
+
+      badgeSinal.textContent = sinal;
+      if (sinal === 'COMPRA') {
+        banner.className = 'card-panel rounded-xl p-4 border-l-4 border-l-emerald-500 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
+        badgeSinal.className = 'px-2.5 py-0.5 rounded text-xs font-bold font-mono-num bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (sinal === 'VENDA') {
+        banner.className = 'card-panel rounded-xl p-4 border-l-4 border-l-rose-500 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
+        badgeSinal.className = 'px-2.5 py-0.5 rounded text-xs font-bold font-mono-num bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      } else {
+        banner.className = 'card-panel rounded-xl p-4 border-l-4 border-l-amber-500 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
+        badgeSinal.className = 'px-2.5 py-0.5 rounded text-xs font-bold font-mono-num bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+
+      // KPIs
+      const preco = Number(row.preco_atual || 0);
+      const poc = Number(row.preco_poc || 0);
+      const diffPoc = preco - poc;
+      const delta = Number(row.delta_liquido || 0);
+      const imb = Number(row.imbalance_ratio || 0);
+      const z = Number(row.z_score || 0);
+
+      document.getElementById('kpi-preco').textContent = formatarPreco(preco, ativoSelecionado);
+      document.getElementById('kpi-sessao').textContent = meta.sessao;
+      document.getElementById('kpi-poc').textContent = formatarPreco(poc, ativoSelecionado);
+      document.getElementById('kpi-dist-poc').textContent = `Distância: ${diffPoc >= 0 ? '+' : ''}${formatarPreco(diffPoc, ativoSelecionado)}`;
+
+      const elDelta = document.getElementById('kpi-delta');
+      elDelta.textContent = `${delta >= 0 ? '+' : ''}${delta.toLocaleString('pt-BR')}`;
+      elDelta.className = `text-xl font-bold font-mono-num mt-1 ${delta >= 0 ? 'text-emerald-400' : 'text-purple-400'}`;
+
+      document.getElementById('kpi-imb').textContent = `${imb.toFixed(1)}x`;
+      document.getElementById('kpi-imb-lado').textContent = `Lado: ${row.imbalance_lado || 'NEUTRO'}`;
+
+      const elZ = document.getElementById('kpi-zscore');
+      elZ.textContent = `${z >= 0 ? '+' : ''}${z.toFixed(2)}`;
+      elZ.className = `text-xl font-bold font-mono-num mt-1 ${Math.abs(z) >= 1.55 ? 'text-amber-400' : 'text-sky-400'}`;
+
+      // Badges do gráfico e footprint
+      document.getElementById('chart-titulo').textContent = `${ativoSelecionado} · M1 + VOLUME & DELTA PROFILE`;
+      document.getElementById('degrau-badge').textContent = `Degrau: ${meta.degrau}`;
+
+      const feedBadge = document.getElementById('feed-status-badge');
+      const temCandlesReais = Array.isArray(row.candles_json) && row.candles_json.length > 3;
+      if (online && temCandlesReais) {
+        feedBadge.textContent = 'FEED MT5 AO VIVO';
+        feedBadge.className = 'px-2 py-0.5 text-[10px] font-mono-num rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        feedBadge.textContent = 'AGUARDANDO FEED MT5 (PRÉVIA POC)';
+        feedBadge.className = 'px-2 py-0.5 text-[10px] font-mono-num rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+
+      renderizarFootprint(row, ativoSelecionado);
+      renderizarCanvas();
+    }
+
+    function renderizarCardsResumo() {
+      const container = document.getElementById('cards-resumo');
+      container.innerHTML = ['WIN$', 'XAUUSD', 'BTCUSD'].map(sym => {
+        const r = dadosTelemetria[sym] || {};
+        const c = dadosControle[sym] || { robo_ativo: true };
+        const online = isOnline(r);
+        const selecionado = sym === ativoSelecionado;
+        const sinal = (r.sinal_ia || 'AGUARDANDO').toUpperCase();
+
+        const dot = document.getElementById(`dot-${sym}`);
+        if (dot) {
+          dot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-slate-500'}`;
+        }
+
+        let corSinal = 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+        if (sinal === 'COMPRA') corSinal = 'text-emerald-400 bg-emerald-500/15 border-emerald-500/40';
+        if (sinal === 'VENDA') corSinal = 'text-rose-400 bg-rose-500/15 border-rose-500/40';
+
+        return `
+          <div onclick="selecionarAtivo('${sym}')"
+            class="card-panel rounded-xl p-3.5 cursor-pointer transition hover:border-slate-600 ${selecionado ? 'ring-1 ring-orange-500/70 border-orange-500/50' : ''}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-sm">${sym}</span>
+                <span class="text-[11px] text-slate-400">${META_ATIVOS[sym].nome}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono-num font-bold border ${corSinal}">
+                ${sinal}
+              </span>
+            </div>
+            <div class="mt-2.5 flex items-baseline justify-between">
+              <div class="text-lg font-bold font-mono-num text-white">${formatarPreco(r.preco_atual, sym)}</div>
+              <div class="text-xs font-mono-num text-fuchsia-400">POC: ${formatarPreco(r.preco_poc, sym)}</div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+              <span>${online ? '🟢 MT5 Conectado' : '⚪ Aguardando MT5'}</span>
+              <span class="${c.robo_ativo ? 'text-emerald-400' : 'text-rose-400'} font-semibold">
+                ${c.robo_ativo ? 'EA ON' : 'EA PAUSADO'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarFootprint(row, sym) {
+      const lista = document.getElementById('footprint-lista');
+      let fp = Array.isArray(row.footprint_json) && row.footprint_json.length > 0 ? row.footprint_json : null;
+
+      // Gera ladder base centrado no preço atual caso o MT5 ainda não tenha enviado ticks
+      if (!fp) {
+        const base = Number(row.preco_atual || 100);
+        const step = sym === 'WIN$' ? 50 : (sym === 'XAUUSD' ? 0.50 : 25);
+        fp = [];
+        for (let i = 4; i >= -4; i--) {
+          fp.push({ price: base + i * step, sell: 0, buy: 0, imb: 'NEUTRO' });
+        }
+      }
+
+      lista.innerHTML = fp.map(nivel => {
+        const isBuyImb = nivel.imb === 'BUY_IMB' || (nivel.buy >= 8 && nivel.buy >= nivel.sell * 3);
+        const isSellImb = nivel.imb === 'SELL_IMB' || (nivel.sell >= 8 && nivel.sell >= nivel.buy * 3);
+
+        let badge = '<span class="text-slate-500">--</span>';
+        let rowBg = '';
+        if (isBuyImb) {
+          badge = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">BUY IMB</span>';
+          rowBg = 'bg-emerald-500/5';
+        } else if (isSellImb) {
+          badge = '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">SELL IMB</span>';
+          rowBg = 'bg-rose-500/5';
+        }
+
+        return `
+          <div class="grid grid-cols-4 items-center py-2 px-2 ${rowBg}">
+            <div class="text-slate-200 font-semibold">${formatarPreco(nivel.price, sym)}</div>
+            <div class="text-right ${isSellImb ? 'text-rose-400 font-bold' : 'text-slate-300'}">${nivel.sell}</div>
+            <div class="text-right ${isBuyImb ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${nivel.buy}</div>
+            <div class="text-right">${badge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // DESENHO DO GRÁFICO M1 + VOLUME PROFILE + DELTA PROFILE
+    // =========================================================================
+    function renderizarCanvas() {
+      const canvas = document.getElementById('orderflowCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const row = dadosTelemetria[ativoSelecionado] || {};
+      const precoRef = Number(row.preco_atual || 100);
+      const pocRef = Number(row.preco_poc || precoRef);
+      const step = ativoSelecionado === 'WIN$' ? 50 : (ativoSelecionado === 'XAUUSD' ? 0.50 : 25);
+
+      // Usa candles reais do Supabase se disponíveis; caso contrário monta estrutura neutra de espera
+      let candles = Array.isArray(row.candles_json) && row.candles_json.length > 3 ? row.candles_json : null;
+      let profile = Array.isArray(row.profile_json) && row.profile_json.length > 3 ? row.profile_json : null;
+
+      if (!candles) {
+        candles = [];
+        let p = pocRef;
+        for (let i = 0; i < 24; i++) {
+          const drift = Math.sin(i * 0.55) * step * 1.4;
+          const o = p;
+          const c = i === 23 ? precoRef : p + drift;
+          const h = Math.max(o, c) + step * 0.8;
+          const l = Math.min(o, c) - step * 0.8;
+          candles.push({ o, h, l, c });
+          p = c;
+        }
+      }
+
+      if (!profile) {
+        profile = [];
+        for (let i = -8; i <= 8; i++) {
+          const lvl = pocRef + i * step;
+          const dist = Math.abs(i);
+          const vol = Math.max(12, Math.round(100 * Math.exp(-dist * 0.28)));
+          const delta = i < 0 ? Math.round(vol * 0.35) : -Math.round(vol * 0.30);
+          profile.push({
+            price: lvl,
+            vol,
+            delta,
+            isPoc: i === 0,
+            isHvn: vol >= 65 && i !== 0
+          });
+        }
+      }
+
+      // Calcula escala vertical
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => { if (c.l < minP) minP = c.l; if (c.h > maxP) maxP = c.h; });
+      profile.forEach(p => { if (p.price < minP) minP = p.price; if (p.price > maxP) maxP = p.price; });
+      const padP = (maxP - minP) * 0.12 || step * 2;
+      minP -= padP;
+      maxP += padP;
+
+      const padTop = 24, padBot = 24, padLeft = 14;
+      const rightAxisW = 68;
+      const deltaW = 85;
+      const volW = 105;
+      const chartW = Math.max(180, W - padLeft - rightAxisW - deltaW - volW - 24);
+      const plotH = H - padTop - padBot;
+
+      const priceToY = (p) => padTop + ((maxP - p) / (maxP - minP)) * plotH;
+
+      // Grid horizontal e eixo de preços
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+
+      for (let g = 0; g <= 5; g++) {
+        const pGrid = minP + ((maxP - minP) * g) / 5;
+        const y = priceToY(pGrid);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - rightAxisW, y);
+        ctx.stroke();
+        ctx.fillText(formatarPreco(pGrid, ativoSelecionado), W - rightAxisW + 6, y + 4);
+      }
+
+      // Linha pontilhada do POC
+      const yPoc = priceToY(pocRef);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#da70d6';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, yPoc);
+      ctx.lineTo(W - rightAxisW, yPoc);
+      ctx.stroke();
+      ctx.restore();
+
+      // Candles M1
+      const stepX = chartW / candles.length;
+      const bodyW = Math.max(4, stepX * 0.62);
+
+      candles.forEach((c, idx) => {
+        const xCenter = padLeft + idx * stepX + stepX / 2;
+        const isUp = c.c >= c.o;
+        const color = isUp ? '#10b981' : '#f43f5e';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(xCenter, priceToY(c.h));
+        ctx.lineTo(xCenter, priceToY(c.l));
+        ctx.stroke();
+
+        const yO = priceToY(c.o);
+        const yC = priceToY(c.c);
+        const barH = Math.max(2, Math.abs(yC - yO));
+        ctx.fillStyle = color;
+        ctx.fillRect(xCenter - bodyW / 2, Math.min(yO, yC), bodyW, barH);
+      });
+
+      // Coluna Volume Profile & Delta Profile
+      const xVolStart = padLeft + chartW + 12;
+      const xDeltaMid = xVolStart + volW + 12 + deltaW / 2;
+
+      const maxVol = Math.max(...profile.map(p => p.vol), 1);
+      const maxDelta = Math.max(...profile.map(p => Math.abs(p.delta)), 1);
+      const barThickness = Math.max(4, Math.min(14, (plotH / profile.length) - 2));
+
+      // Cabeçalhos das colunas
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VOLUME', xVolStart + volW / 2, 14);
+      ctx.fillText('DELTA', xDeltaMid, 14);
+
+      profile.forEach(p => {
+        const y = priceToY(p.price) - barThickness / 2;
+        const wV = Math.max(3, (p.vol / maxVol) * volW);
+
+        if (p.isPoc) ctx.fillStyle = '#da70d6';
+        else if (p.isHvn) ctx.fillStyle = '#f97316';
+        else ctx.fillStyle = '#334155';
+
+        ctx.fillRect(xVolStart + (volW - wV), y, wV, barThickness);
+
+        // Barra de Delta
+        const wD = Math.max(2, (Math.abs(p.delta) / maxDelta) * (deltaW / 2));
+        if (p.delta >= 0) {
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(xDeltaMid, y, wD, barThickness);
+        } else {
+          ctx.fillStyle = '#a855f7';
+          ctx.fillRect(xDeltaMid - wD, y, wD, barThickness);
+        }
+      });
+
+      // Etiqueta de Preço Atual no eixo direito
+      const yNow = priceToY(precoRef);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(W - rightAxisW + 2, yNow - 9, rightAxisW - 4, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(formatarPreco(precoRef, ativoSelecionado), W - rightAxisW + 6, yNow + 3);
+    }
   </script>
 </body>
 </html>
