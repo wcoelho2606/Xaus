@@ -1,121 +1,175 @@
+// api/agente-ia.js
+// Motor de Decisão Institucional Multi-Ativos (WIN$, XAUUSD, BTCUSD)
+// Lê telemetria_orderflow no Supabase, aplica regras de Order Flow + IA e grava o sinal.
+
 export default async function handler(req, res) {
-  const SUPABASE_URL = process.env.SUPABASE_URL || "https://mnnjdxtqurcamyjbxbnz.supabase.co";
-  const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "sb_publishable_298sbZg8l7mnS1wub9oyqg_GIhTwHXb";
-  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  // Libera CORS para chamadas do Painel Web e Cron Jobs externos
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    return res.status(500).json({
+      ok: false,
+      erro: 'Variáveis SUPABASE_URL e SUPABASE_ANON_KEY não configuradas na Vercel.'
+    });
+  }
+
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  };
 
   try {
-    // 1. Lê o estado atual do mercado enviado pelo MT5 no Supabase
-    const getRes = await fetch(`${SUPABASE_URL}/rest/v1/radar_xaus?id=eq.1&select=*`, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      }
+    // 1. Busca a telemetria atual dos 3 ativos no Supabase
+    const respGet = await fetch(`${SUPABASE_URL}/rest/v1/telemetria_orderflow?select=*`, {
+      method: 'GET',
+      headers
     });
-    const rows = await getRes.json();
-    if (!rows || !rows.length) {
-      return res.status(404).json({ error: "Linha id=1 não encontrada no Supabase" });
-    }
-    const dados = rows[0];
 
-    // Regra quantitativa de apoio (usada como referência e fallback)
-    const btcZ = Number(dados.btc_zscore || 0);
-    const btcScore = Number(dados.btc_score || 0);
-    const btcFlow = (dados.btc_absorcao || "NEUTRO").toUpperCase();
-    const btcSinal = (dados.btc_sinal || "NEUTRO").toUpperCase();
-
-    let decisao = {
-      ia_permissao: "BLOQUEADO",
-      ia_ativo_alvo: "NENHUM",
-      ia_estrategia: "SCALP_REVERSAO",
-      ia_confianca: 0,
-      ia_justificativa: "Aguardando elasticidade de Z-Score ou absorção no BTCUSD."
-    };
-
-    // Avaliação rápida para fallback ou pré-filtro
-    if (btcSinal === "COMPRA" || btcFlow === "ABSORBED_BUY" || (btcZ <= -1.55 && btcZ >= -3.5)) {
-      decisao = {
-        ia_permissao: "LIBERADO_COMPRA",
-        ia_ativo_alvo: "BTCUSD",
-        ia_estrategia: "REVERSAO_POC",
-        ia_confianca: Math.min(95, Math.max(72, Math.round(btcScore))),
-        ia_justificativa: `Elasticidade de compra detectada no BTCUSD (Z-Score ${btcZ.toFixed(2)}, Flow ${btcFlow}, POC ${dados.btc_poc}).`
-      };
-    } else if (btcSinal === "VENDA" || btcFlow === "ABSORBED_SELL" || (btcZ >= 1.55 && btcZ <= 3.5)) {
-      decisao = {
-        ia_permissao: "LIBERADO_VENDA",
-        ia_ativo_alvo: "BTCUSD",
-        ia_estrategia: "REVERSAO_POC",
-        ia_confianca: Math.min(95, Math.max(72, Math.round(btcScore))),
-        ia_justificativa: `Elasticidade de venda detectada no BTCUSD (Z-Score ${btcZ.toFixed(2)}, Flow ${btcFlow}, POC ${dados.btc_poc}).`
-      };
+    if (!respGet.ok) {
+      const txtErro = await respGet.text();
+      throw new Error(`Falha ao ler telemetria_orderflow: ${txtErro}`);
     }
 
-    // 2. Consulta o Gemini com critérios mais ágeis para scalping no BTCUSD
-    if (GEMINI_API_KEY) {
-      const prompt = `Você é um motor quantitativo institucional de scalping M1. Analise os dados atuais e responda APENAS em JSON válido (sem markdown):
-Dados atuais:
-- BTCUSD: Score=${btcScore}, Z-Score=${btcZ}, Sinal_MT5=${btcSinal}, OrderFlow=${btcFlow}, POC=${dados.btc_poc}
-- XAUUSD: Score=${dados.xau_score}, Z-Score=${dados.xau_zscore}, Sinal_MT5=${dados.xau_sinal}, OrderFlow=${dados.xau_absorcao}
-- XAGUSD: Score=${dados.xag_score}, Z-Score=${dados.xag_zscore}, Sinal_MT5=${dados.xag_sinal}, OrderFlow=${dados.xag_absorcao}
+    const ativos = await respGet.json();
+    const resultados = [];
+    const agoraMs = Date.now();
 
-Regras de decisão (seja ágil e evite excesso de bloqueios no BTCUSD):
-1. Se BTCUSD tiver Sinal_MT5="COMPRA", OU OrderFlow="ABSORBED_BUY", OU Z-Score <= -1.55 (e >= -3.5), libere "LIBERADO_COMPRA" com ia_ativo_alvo="BTCUSD" (mesmo que OrderFlow seja "NEUTRO").
-2. Se BTCUSD tiver Sinal_MT5="VENDA", OU OrderFlow="ABSORBED_SELL", OU Z-Score >= 1.55 (e <= 3.5), libere "LIBERADO_VENDA" com ia_ativo_alvo="BTCUSD" (mesmo que OrderFlow seja "NEUTRO").
-3. Caso contrário, retorne "BLOQUEADO" e ia_ativo_alvo="NENHUM".
+    // Calcula hora atual em Brasília (UTC-3)
+    const agoraBrt = new Date(agoraMs - 3 * 60 * 60 * 1000);
+    const horaBrt = agoraBrt.getUTCHours();
+    const minBrt = agoraBrt.getUTCMinutes();
+    const minutosDiaBrt = horaBrt * 60 + minBrt;
 
-Formato JSON obrigatório:
-{"ia_permissao":"LIBERADO_COMPRA|LIBERADO_VENDA|BLOQUEADO","ia_ativo_alvo":"BTCUSD|NENHUM","ia_estrategia":"SCALP_ZSCORE","ia_confianca":0-100,"ia_justificativa":"frase curta em português"}`;
+    for (const row of ativos) {
+      const simbolo = row.ativo;
+      const preco = Number(row.preco_atual || 0);
+      const poc = Number(row.preco_poc || 0);
+      const delta = Number(row.delta_liquido || 0);
+      const zScore = Number(row.z_score || 0);
+      const imbRatio = Number(row.imbalance_ratio || 0);
+      const imbLado = (row.imbalance_lado || 'NEUTRO').toUpperCase();
+      const sweep = (row.sweep_status || 'AGUARDANDO').toUpperCase();
 
-      const geminiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.1 }
-          })
-        }
-      );
+      const atualizadoMs = row.atualizado_em ? new Date(row.atualizado_em).getTime() : 0;
+      const idadeSegundos = Math.floor((agoraMs - atualizadoMs) / 1000);
 
-      if (geminiRes.ok) {
-        const geminiData = await geminiRes.json();
-        const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const cleanJson = rawText.replace(/```json|```/g, "").trim();
-        try {
-          const parsed = JSON.parse(cleanJson);
-          if (parsed.ia_permissao) {
-            decisao = {
-              ia_permissao: parsed.ia_permissao,
-              ia_ativo_alvo: parsed.ia_ativo_alvo || "NENHUM",
-              ia_estrategia: parsed.ia_estrategia || "SCALP_ZSCORE",
-              ia_confianca: Number(parsed.ia_confianca || 75),
-              ia_justificativa: parsed.ia_justificativa || decisao.ia_justificativa
-            };
+      let sinal = 'AGUARDANDO';
+      let confianca = 0;
+      let motivo = '';
+
+      // 2. Verifica se o MetaTrader 5 está enviando dados ao vivo (tolerância de 180s)
+      if (!atualizadoMs || idadeSegundos > 180 || preco <= 0) {
+        sinal = 'AGUARDANDO';
+        confianca = 0;
+        motivo = `MT5 offline ou sem ticks recentes (${idadeSegundos > 9999 ? 'sem conexão' : idadeSegundos + 's atrás'}).`;
+      } else {
+        // 3. Filtro de Sessão por Ativo
+        let dentroSessao = true;
+        if (simbolo === 'WIN$') {
+          // Pregão B3: 09:05 (545 min) às 17:30 (1050 min) Brasília
+          if (minutosDiaBrt < 545 || minutosDiaBrt > 1050) {
+            dentroSessao = false;
+            motivo = 'Fora da janela operacional B3 (09:05 - 17:30 BRT).';
           }
-        } catch (e) {
-          // Mantém o fallback quantitativo já calculado acima
+        } else if (simbolo === 'XAUUSD') {
+          // Janela de alta liquidez Ouro: 04:00 às 18:00 BRT (Londres + NY)
+          if (minutosDiaBrt < 240 || minutosDiaBrt > 1080) {
+            dentroSessao = false;
+            motivo = 'Baixa liquidez asiática no Ouro (aguardando Londres/NY).';
+          }
+        }
+
+        if (dentroSessao) {
+          // Tolerância de proximidade ao POC por ativo
+          const tolPoc = simbolo === 'WIN$' ? 75 : (simbolo === 'XAUUSD' ? 1.50 : 60.0);
+          const distPoc = Math.abs(preco - poc);
+          const pertoDoPoc = distPoc <= tolPoc;
+
+          // REGRA A: Filtro Anti-Armadilha (1º Sweep sem volume institucional)
+          if (sweep === 'FAKE_SWEEP_SKIP') {
+            sinal = 'AGUARDANDO';
+            confianca = 25;
+            motivo = 'SKIP: 1º Sweep detectado sem agressão no Footprint (apenas stops). Aguardando 2º teste.';
+          }
+          // REGRA B: Reversão Real no 2º Sweep + Defesa no POC + Imbalance >= 300%
+          else if (sweep === 'REAL_REVERSAL' && pertoDoPoc && imbLado === 'BUY_IMB' && imbRatio >= 3.0 && delta > 0) {
+            sinal = 'COMPRA';
+            confianca = Math.min(96, Math.round(78 + (imbRatio * 3) + Math.abs(zScore) * 4));
+            motivo = `COMPRA INSTITUCIONAL: 2º Sweep defendido no POC (${poc}) + Buy Imbalance ${imbRatio.toFixed(1)}x + Delta +${delta}.`;
+          }
+          else if (sweep === 'REAL_REVERSAL' && pertoDoPoc && imbLado === 'SELL_IMB' && imbRatio >= 3.0 && delta < 0) {
+            sinal = 'VENDA';
+            confianca = Math.min(96, Math.round(78 + (imbRatio * 3) + Math.abs(zScore) * 4));
+            motivo = `VENDA INSTITUCIONAL: 2º Sweep rejeitado no POC (${poc}) + Sell Imbalance ${imbRatio.toFixed(1)}x + Delta ${delta}.`;
+          }
+          // REGRA C: Rompimento limpo em Vácuo de Liquidez (LVN)
+          else if (sweep === 'VACUO_LVN' && imbLado === 'BUY_IMB' && delta > 0 && zScore >= 0.8) {
+            sinal = 'COMPRA';
+            confianca = Math.min(90, Math.round(72 + imbRatio * 2.5));
+            motivo = `CONTINUAÇÃO EM VÁCUO (LVN): Rompimento acima do POC com Buy Imbalance ${imbRatio.toFixed(1)}x.`;
+          }
+          else if (sweep === 'VACUO_LVN' && imbLado === 'SELL_IMB' && delta < 0 && zScore <= -0.8) {
+            sinal = 'VENDA';
+            confianca = Math.min(90, Math.round(72 + imbRatio * 2.5));
+            motivo = `CONTINUAÇÃO EM VÁCUO (LVN): Queda livre abaixo do POC com Sell Imbalance ${imbRatio.toFixed(1)}x.`;
+          }
+          // REGRA D: Confluência Padrão POC + Imbalance + Z-Score esticado
+          else if (pertoDoPoc && imbLado === 'BUY_IMB' && imbRatio >= 3.0 && zScore <= -1.2) {
+            sinal = 'COMPRA';
+            confianca = 84;
+            motivo = `DEFESA NO POC (${poc}): Absorção vendedora + Buy Imbalance ${imbRatio.toFixed(1)}x (Z-Score ${zScore.toFixed(2)}).`;
+          }
+          else if (pertoDoPoc && imbLado === 'SELL_IMB' && imbRatio >= 3.0 && zScore >= 1.2) {
+            sinal = 'VENDA';
+            confianca = 84;
+            motivo = `DEFESA NO POC (${poc}): Absorção compradora + Sell Imbalance ${imbRatio.toFixed(1)}x (Z-Score +${zScore.toFixed(2)}).`;
+          }
+          // REGRA E: Sem confluência completa -> Aguardar
+          else {
+            sinal = 'AGUARDANDO';
+            confianca = pertoDoPoc ? 45 : 20;
+            motivo = pertoDoPoc
+              ? `Preço testando POC (${poc}), aguardando Imbalance >= 3.0x (atual: ${imbRatio.toFixed(1)}x).`
+              : `Equilíbrio fora do POC (${poc}). Delta: ${delta >= 0 ? '+' + delta : delta} | Z-Score: ${zScore.toFixed(2)}.`;
+          }
         }
       }
+
+      // 4. Atualiza o veredito da IA na tabela telemetria_orderflow
+      await fetch(`${SUPABASE_URL}/rest/v1/telemetria_orderflow?ativo=eq.${encodeURIComponent(simbolo)}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({
+          sinal_ia: sinal,
+          confianca_ia: confianca,
+          motivo_ia: motivo
+        })
+      });
+
+      resultados.push({ ativo: simbolo, sinal, confianca, motivo });
     }
 
-    // 3. Grava o veredito atualizado no Supabase
-    await fetch(`${SUPABASE_URL}/rest/v1/radar_xaus?id=eq.1`, {
-      method: "PATCH",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        ...decisao,
-        updated_at: new Date().toISOString()
-      })
+    return res.status(200).json({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      analises: resultados
     });
 
-    return res.status(200).json({ ok: true, decisao });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({
+      ok: false,
+      erro: err.message
+    });
   }
 }
