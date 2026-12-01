@@ -41,11 +41,11 @@
       font-variant-numeric: tabular-nums;
     }
     @keyframes activeStagePulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 18px rgba(56, 189, 248, 0.45); }
+      0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 18px rgba(56, 189, 248, 0.5); }
       50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 6px rgba(56, 189, 248, 0.15); }
     }
     .stage-active-glow {
-      animation: activeStagePulse 1.4s infinite ease-in-out;
+      animation: activeStagePulse 1.3s infinite ease-in-out;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0b1324; }
@@ -86,7 +86,7 @@
   <header class="sticky top-0 z-30 border-b border-exec-border bg-exec-header/95 backdrop-blur-md">
     <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Brand + 3-Asset Selector Tabs -->
+      <!-- Brand + 3-Asset Selector Tabs + B3 Banks Link -->
       <div class="flex flex-wrap items-center gap-3 sm:gap-4">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 via-fuchsia-500/20 to-amber-500/20 border border-fuchsia-500/40 flex items-center justify-center shadow-lg">
@@ -96,7 +96,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">QUANTMASTER PRO <span class="text-xs font-mono text-fuchsia-400">v6.0</span></h1>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">QUANTMASTER PRO <span class="text-xs font-mono text-fuchsia-400">v6.1</span></h1>
               <span class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> SUPABASE • MT5 SYNC (1s)
               </span>
@@ -120,6 +120,10 @@
             <span>BTCUSD</span>
           </button>
         </div>
+
+        <a href="./b3-bancos.html" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition-all">
+          <span>🏛️ Painel WIN$ Bancos</span>
+        </a>
       </div>
 
       <!-- Live Brasília Clock, Quote & Master Switch -->
@@ -204,7 +208,6 @@
     <!-- Central Interactive HTML5 Canvas (8 Cols) + Right Footprint Ladder (4 Cols) -->
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
 
-      <!-- Left 8 Cols: M1 Candles + Dotted POC + Bubbles + Dual VOLUME & DELTA Columns -->
       <div class="xl:col-span-8 rounded-2xl bg-exec-cardDark border border-exec-border overflow-hidden flex flex-col shadow-lg">
         <div class="px-4 py-3 border-b border-exec-border flex flex-wrap items-center justify-between gap-2 bg-exec-header/70">
           <div class="flex items-center gap-2">
@@ -259,23 +262,23 @@
 
         <div class="mt-3 pt-2.5 border-t border-exec-border/70 flex items-center justify-between text-[11px] text-slate-400">
           <span>Regra Imbalance: <strong class="text-slate-200 font-mono">≥ 300% (3x)</strong></span>
-          <span>Filtro: <strong class="text-cyan-300 font-mono">Skip 1º Sweep</strong></span>
+          <span>Filtro: <strong class="text-cyan-300 font-mono">Skip 1º Sweep (Compra & Venda)</strong></span>
         </div>
       </div>
     </section>
 
-    <!-- Bottom Copiloto IA & Automação Panel with Live 4-Stage Execution Tracker -->
+    <!-- Bottom Copiloto IA & Máquina de Estados Sequencial -->
     <section class="rounded-2xl bg-exec-card border border-exec-border p-4 sm:p-5 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-exec-border/80">
         <div class="flex items-center gap-2.5">
           <div class="w-3 h-3 rounded-full bg-indigo-400 animate-pulse"></div>
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-white">Copiloto IA & Máquina de Estados ao Vivo (<span id="sim-asset-name" class="text-sky-300 font-mono">BTCUSD</span>)</h2>
-            <p class="text-xs text-slate-300">Rastreamento em tempo real da fase atual do mercado (a etapa ativa pisca automaticamente)</p>
+            <p class="text-xs text-slate-300">Fluxo Sequencial: 1. Toque POC → 2. 1º Sweep Fake (SKIP) → 3. 2º Sweep + Big Bubble (Compra/Venda) → 4. Vácuo LVN</p>
           </div>
         </div>
 
-        <!-- 4 Live Stage Indicators (Pisca automaticamente na fase atual do MT5/IA) -->
+        <!-- 4 Live Stage Indicators -->
         <div class="flex flex-wrap items-center gap-2.5" id="live-stages-bar">
           <div id="stage-1" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-600 bg-[#0b1324] text-slate-300 transition-all flex items-center gap-1.5">
             <span id="stage-1-icon" class="w-2 h-2 rounded-full bg-slate-500"></span>
@@ -289,7 +292,7 @@
 
           <div id="stage-3" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-emerald-500/40 bg-[#0c2326] text-emerald-400/75 transition-all flex items-center gap-1.5">
             <span id="stage-3-icon" class="w-2 h-2 rounded-full bg-emerald-500/50"></span>
-            <span>3. 2º Sweep + Big Buy Bubble / REVERSÃO REAL</span>
+            <span id="stage-3-text">3. 2º Sweep + Big Bubble / REVERSÃO REAL</span>
           </div>
 
           <div id="stage-4" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-purple-500/40 bg-[#1d1433] text-purple-400/75 transition-all flex items-center gap-1.5">
@@ -311,7 +314,7 @@
             <div id="ia-confidence-bar" class="h-full bg-amber-400 transition-all duration-500" style="width: 15%"></div>
           </div>
           <div class="flex items-center justify-between mt-2 text-[11px] font-mono text-slate-400">
-            <span id="ia-estrategia">AGUARDANDO_MT5</span>
+            <span id="ia-estrategia">EQUILIBRIO_POC</span>
             <button onclick="executarVarreduraIA()" class="text-indigo-400 hover:text-indigo-300 underline">Varredura (<span id="ia-timer">8</span>s)</button>
           </div>
         </div>
@@ -404,12 +407,17 @@
       }
     };
 
+    // Máquina de estados ancorada por ativo para seguir rigorosamente o fluxo do protótipo
     const state = {
       ativo: 'BTCUSD',
       timerIA: 8,
       telemetria: {},
       controle: {},
-      historicoFases: { 'WIN$': new Set([1]), 'XAUUSD': new Set([1]), 'BTCUSD': new Set([1]) }
+      ancoraLiquidez: {
+        'WIN$':   { pocBase: 0, vah: 0, val: 0, etapa: 1, ladoSweep: null, primeiroSweepVisto: false, ultimoResetMs: 0 },
+        'XAUUSD': { pocBase: 0, vah: 0, val: 0, etapa: 1, ladoSweep: null, primeiroSweepVisto: false, ultimoResetMs: 0 },
+        'BTCUSD': { pocBase: 0, vah: 0, val: 0, etapa: 1, ladoSweep: null, primeiroSweepVisto: false, ultimoResetMs: 0 }
+      }
     };
 
     function formatPrice(val, decimals = 2) {
@@ -425,36 +433,155 @@
       return seg <= 180 && Number(row.preco_atual) > 0;
     }
 
-    function calcularValueArea(profile, poc, degrau) {
-      if (!Array.isArray(profile) || profile.length < 3) {
-        return { vah: poc + degrau * 4, val: poc - degrau * 4 };
+    // =========================================================================
+    // ANCORAGEM DA LINHA VAL / VAH (LINHAS DE LIQUIDEZ FIXAS NA JANELA)
+    // =========================================================================
+    function obterNiveisLiquidezAncorados(symbol, row, pocAtual) {
+      const cfg = ASSET_CONFIGS[symbol];
+      const anc = state.ancoraLiquidez[symbol];
+      const agora = Date.now();
+
+      // Só recalcula as linhas VAL/VAH se ainda não existirem ou se o POC deslocar > 6 degraus (mudança estrutural)
+      const precisaRecalcular = (
+        anc.val === 0 ||
+        anc.vah === 0 ||
+        Math.abs(pocAtual - anc.pocBase) >= cfg.step * 6 ||
+        (agora - anc.ultimoResetMs) > 30 * 60 * 1000 // Janela de 30 min
+      );
+
+      if (precisaRecalcular && pocAtual > 0) {
+        let calcVah = pocAtual + cfg.step * 4;
+        let calcVal = pocAtual - cfg.step * 4;
+
+        if (Array.isArray(row.profile_json) && row.profile_json.length >= 5) {
+          const ord = [...row.profile_json].sort((a, b) => Number(a.price) - Number(b.price));
+          const totalVol = ord.reduce((s, x) => s + (Number(x.vol) || 0), 0);
+          if (totalVol > 0) {
+            let idxPoc = ord.findIndex(p => p.isPoc);
+            if (idxPoc < 0) idxPoc = Math.floor(ord.length / 2);
+            let acum = Number(ord[idxPoc].vol) || 0;
+            let l = idxPoc, h = idxPoc;
+            while (acum < totalVol * 0.70 && (l > 0 || h < ord.length - 1)) {
+              const vd = l > 0 ? (Number(ord[l - 1].vol) || 0) : -1;
+              const vu = h < ord.length - 1 ? (Number(ord[h + 1].vol) || 0) : -1;
+              if (vd >= vu && l > 0) { l--; acum += vd; }
+              else if (h < ord.length - 1) { h++; acum += vu; }
+              else break;
+            }
+            calcVal = Math.min(Number(ord[l].price), pocAtual - cfg.step * 2);
+            calcVah = Math.max(Number(ord[h].price), pocAtual + cfg.step * 2);
+          }
+        }
+
+        anc.pocBase = pocAtual;
+        anc.val = calcVal;
+        anc.vah = calcVah;
+        anc.etapa = 1;
+        anc.ladoSweep = null;
+        anc.primeiroSweepVisto = false;
+        anc.ultimoResetMs = agora;
       }
-      const ord = [...profile].sort((a, b) => Number(a.price) - Number(b.price));
-      const totalVol = ord.reduce((s, x) => s + (Number(x.vol) || 0), 0);
-      if (totalVol <= 0) return { vah: poc + degrau * 4, val: poc - degrau * 4 };
 
-      let idxPoc = ord.findIndex(p => p.isPoc);
-      if (idxPoc < 0) idxPoc = Math.floor(ord.length / 2);
+      return { vah: anc.vah, val: anc.val };
+    }
 
-      let acum = Number(ord[idxPoc].vol) || 0;
-      let lowIdx = idxPoc;
-      let highIdx = idxPoc;
-      const meta = totalVol * 0.70;
+    // =========================================================================
+    // MOTOR SEQUENCIAL DE 4 ETAPAS (COMPRA NO VAL & VENDA NO VAH)
+    // =========================================================================
+    function avaliarMaquinaDeEstados(symbol, preco, poc, vah, val, imbRatio, imbLado, zscore, deltaAcum, sweepBackend, sinalBackend) {
+      const cfg = ASSET_CONFIGS[symbol];
+      const anc = state.ancoraLiquidez[symbol];
 
-      while (acum < meta && (lowIdx > 0 || highIdx < ord.length - 1)) {
-        const vDown = lowIdx > 0 ? (Number(ord[lowIdx - 1].vol) || 0) : -1;
-        const vUp   = highIdx < ord.length - 1 ? (Number(ord[highIdx + 1].vol) || 0) : -1;
-        if (vDown >= vUp && lowIdx > 0) {
-          lowIdx--;
-          acum += vDown;
-        } else if (highIdx < ord.length - 1) {
-          highIdx++;
-          acum += vUp;
+      const tocouPoc = Math.abs(preco - poc) <= cfg.step * 0.65;
+      const rompeuFundoVAL = preco < val;
+      const rompeuTopoVAH = preco > vah;
+
+      // Imbalance forte >= 2.8x (300% institucional) ou Z-Score esticado >= 1.55
+      const temConfluenciaCompra = (imbRatio >= 2.8 && (imbLado === 'BUY' || imbLado === 'COMPRA')) || zscore <= -1.55 || sinalBackend === 'COMPRA';
+      const temConfluenciaVenda  = (imbRatio >= 2.8 && (imbLado === 'SELL' || imbLado === 'VENDA')) || zscore >= 1.55 || sinalBackend === 'VENDA';
+
+      // 1. Se rompeu a linha de liquidez inferior (VAL)
+      if (rompeuFundoVAL) {
+        anc.ladoSweep = 'COMPRA';
+        if (temConfluenciaCompra && (anc.primeiroSweepVisto || sweepBackend === 'REAL_REVERSAL' || sinalBackend === 'COMPRA')) {
+          anc.etapa = 3; // 2º Sweep + Big Buy Bubble / REVERSÃO REAL
         } else {
-          break;
+          anc.primeiroSweepVisto = true;
+          anc.etapa = 2; // 1º Sweep Fake / SKIP
         }
       }
-      return { vah: Number(ord[highIdx].price), val: Number(ord[lowIdx].price) };
+      // 2. Se rompeu a linha de liquidez superior (VAH)
+      else if (rompeuTopoVAH) {
+        anc.ladoSweep = 'VENDA';
+        if (temConfluenciaVenda && (anc.primeiroSweepVisto || sweepBackend === 'REAL_REVERSAL' || sinalBackend === 'VENDA')) {
+          anc.etapa = 3; // 2º Sweep + Big Sell Bubble / REVERSÃO REAL
+        } else {
+          anc.primeiroSweepVisto = true;
+          anc.etapa = 2; // 1º Sweep Fake / SKIP
+        }
+      }
+      // 3. Se já houve reversão na Etapa 3 e o preço cruzou o POC com Delta forte
+      else if (anc.etapa === 3 && ((anc.ladoSweep === 'COMPRA' && preco > poc + cfg.step && deltaAcum > 0) ||
+                                    (anc.ladoSweep === 'VENDA'  && preco < poc - cfg.step && deltaAcum < 0))) {
+        anc.etapa = 4; // Rompimento Vácuo LVN
+      }
+      // 4. Se voltou ao equilíbrio no POC sem ter gerado gatilho ativo
+      else if (tocouPoc && anc.etapa !== 3) {
+        anc.etapa = 1; // 1. Equilíbrio no POC
+      }
+
+      // Monta o diagnóstico exato da etapa atual
+      if (anc.etapa === 1) {
+        return {
+          etapa: 1,
+          lado: 'NEUTRO',
+          permissao: 'BLOQUEADO',
+          tagCode: 'EQUILIBRIO_POC',
+          confianca: 45,
+          justificativa: `Preço oscilando próximo ao POC (${formatPrice(poc, cfg.decimals)}) sem violação das linhas de liquidez VAL (${formatPrice(val, cfg.decimals)}) ou VAH (${formatPrice(vah, cfg.decimals)}). Aguardando captura de stops.`
+        };
+      }
+
+      if (anc.etapa === 2) {
+        const ehFundo = anc.ladoSweep === 'COMPRA';
+        return {
+          etapa: 2,
+          lado: anc.ladoSweep,
+          permissao: 'BLOQUEADO',
+          tagCode: 'FILTRO_FAKE_SWEEP',
+          confianca: 82,
+          justificativa: ehFundo
+            ? `ALERTA DE ARMADILHA (1º Sweep em ${formatPrice(preco, cfg.decimals)}): Linha de liquidez VAL (${formatPrice(val, cfg.decimals)}) foi rompida apenas por acionamento de stops sem Big Buy Bubble (IMB ${imbRatio.toFixed(1)}x < 3.0x). Entrada bloqueada (SKIP).`
+            : `ALERTA DE ARMADILHA (1º Sweep em ${formatPrice(preco, cfg.decimals)}): Linha de liquidez VAH (${formatPrice(vah, cfg.decimals)}) foi rompida apenas por stops de compra sem Big Sell Bubble (IMB ${imbRatio.toFixed(1)}x < 3.0x). Entrada bloqueada (SKIP).`
+        };
+      }
+
+      if (anc.etapa === 3) {
+        const ehCompra = anc.ladoSweep === 'COMPRA';
+        return {
+          etapa: 3,
+          lado: anc.ladoSweep,
+          permissao: ehCompra ? 'LIBERADO_COMPRA' : 'LIBERADO_VENDA',
+          tagCode: 'REAL_REVERSAL_SWEEP',
+          confianca: Math.max(88, Math.min(97, Math.round(70 + imbRatio * 6))),
+          justificativa: ehCompra
+            ? `REVERSÃO REAL CONFIRMADA: 2º Sweep abaixo do VAL (${formatPrice(val, cfg.decimals)}) absorveu a venda com Big Buy Bubble (Imbalance ${imbRatio.toFixed(1)}x | Z-Score ${zscore.toFixed(2)}σ). Compra liberada rumo ao POC (${formatPrice(poc, cfg.decimals)}).`
+            : `REVERSÃO REAL DE TOPO CONFIRMADA: 2º Sweep acima do VAH (${formatPrice(vah, cfg.decimals)}) absorveu a compra com Big Sell Bubble (Imbalance ${imbRatio.toFixed(1)}x | Z-Score ${zscore.toFixed(2)}σ). Venda liberada rumo ao POC (${formatPrice(poc, cfg.decimals)}).`
+        };
+      }
+
+      // Etapa 4: Vácuo LVN
+      const ehCompraLVN = anc.ladoSweep !== 'VENDA';
+      return {
+        etapa: 4,
+        lado: ehCompraLVN ? 'COMPRA' : 'VENDA',
+        permissao: ehCompraLVN ? 'LIBERADO_COMPRA' : 'LIBERADO_VENDA',
+        tagCode: 'ROMPIMENTO_VACUO_LVN',
+        confianca: 90,
+        justificativa: ehCompraLVN
+          ? `DESLOCAMENTO EM VÁCUO (LVN): Preço rompeu o POC (${formatPrice(poc, cfg.decimals)}) com Delta comprador crescente (+${deltaAcum}) em corredor livre até o VAH (${formatPrice(vah, cfg.decimals)}).`
+          : `DESLOCAMENTO EM VÁCUO (LVN): Preço perdeu o POC (${formatPrice(poc, cfg.decimals)}) com Delta vendedor dominante (${deltaAcum}) em corredor livre até o VAL (${formatPrice(val, cfg.decimals)}).`
+      };
     }
 
     function selecionarAtivo(symbol) {
@@ -557,21 +684,9 @@
     }
 
     // =========================================================================
-    // ATUALIZAÇÃO DOS 4 INDICADORES DE FASE AO VIVO (PISCA NA ETAPA ATUAL)
+    // PÍLULAS INFERIORES DE ETAPAS (SEM "✓" FALSO — MOSTRA APENAS ETAPAS REAIS)
     // =========================================================================
-    function atualizarIndicadoresDeFase(sweep, sinalIA) {
-      let faseAtiva = 1; // 1 = Equilíbrio no POC
-      if (sweep === 'FAKE_SWEEP_SKIP') {
-        faseAtiva = 2;
-      } else if (sweep === 'REAL_REVERSAL' || sinalIA === 'COMPRA' || sinalIA === 'VENDA') {
-        faseAtiva = 3;
-      } else if (sweep === 'VACUO_LVN') {
-        faseAtiva = 4;
-      }
-
-      const hist = state.historicoFases[state.ativo];
-      hist.add(faseAtiva);
-
+    function atualizarPilulasEtapas(etapaAtiva, ladoSweep) {
       const estilos = {
         1: {
           base: 'border-slate-600/60 bg-[#0b1324] text-slate-400',
@@ -587,9 +702,11 @@
         },
         3: {
           base: 'border-emerald-500/35 bg-[#0c2326] text-emerald-400/70',
-          ativo: 'border-white bg-[#0e3638] text-emerald-300 stage-active-glow',
+          ativo: ladoSweep === 'VENDA'
+            ? 'border-white bg-[#2e1027] text-fuchsia-300 stage-active-glow'
+            : 'border-white bg-[#0e3638] text-emerald-300 stage-active-glow',
           dotBase: 'bg-emerald-500/50',
-          dotAtivo: 'bg-emerald-400 animate-ping'
+          dotAtivo: ladoSweep === 'VENDA' ? 'bg-fuchsia-400 animate-ping' : 'bg-emerald-400 animate-ping'
         },
         4: {
           base: 'border-purple-500/35 bg-[#1d1433] text-purple-400/70',
@@ -599,26 +716,22 @@
         }
       };
 
-      const labels = {
-        1: '1. Equilíbrio no POC',
-        2: '2. 1º Sweep Fake / SKIP',
-        3: '3. 2º Sweep + Big Buy Bubble / REVERSÃO REAL',
-        4: '4. Rompimento Vácuo LVN'
-      };
+      const lbl3 = document.getElementById('stage-3-text');
+      if (ladoSweep === 'VENDA') {
+        lbl3.textContent = '3. 2º Sweep + Big Sell Bubble / REVERSÃO REAL';
+      } else {
+        lbl3.textContent = '3. 2º Sweep + Big Buy Bubble / REVERSÃO REAL';
+      }
 
       [1, 2, 3, 4].forEach(num => {
         const el = document.getElementById(`stage-${num}`);
         const dot = document.getElementById(`stage-${num}-icon`);
-        const isCurrent = (num === faseAtiva);
-        const jaPassou = hist.has(num) && !isCurrent;
+        const isCurrent = (num === etapaAtiva);
 
         el.className = `px-3.5 py-2 rounded-full text-xs font-bold border transition-all flex items-center gap-2 ${
           isCurrent ? estilos[num].ativo : estilos[num].base
         }`;
         dot.className = `w-2 h-2 rounded-full ${isCurrent ? estilos[num].dotAtivo : estilos[num].dotBase}`;
-
-        const spanTxt = el.querySelector('span:last-child');
-        spanTxt.textContent = jaPassou ? `✓ ${labels[num]}` : labels[num];
       });
     }
 
@@ -630,17 +743,23 @@
 
       const preco = Number(row.preco_atual || 0);
       const poc = Number(row.preco_poc || preco);
-      const { vah, val } = calcularValueArea(row.profile_json, poc, cfg.step);
+      const { vah, val } = obterNiveisLiquidezAncorados(state.ativo, row, poc);
+
       const deltaAcum = Number(row.delta_liquido || 0);
       const imbRatio = Number(row.imbalance_ratio || 0);
       const imbLado = (row.imbalance_lado || 'NEUTRO').toUpperCase();
       const zscore = Number(row.z_score || 0);
-      const sweep = (row.sweep_status || 'AGUARDANDO').toUpperCase();
-      const sinalIA = (row.sinal_ia || 'AGUARDANDO').toUpperCase();
-      const confiancaIA = Number(row.confianca_ia || 0);
+      const sweepBackend = (row.sweep_status || 'AGUARDANDO').toUpperCase();
+      const sinalBackend = (row.sinal_ia || 'AGUARDANDO').toUpperCase();
 
-      atualizarIndicadoresDeFase(sweep, sinalIA);
+      // Avalia a Máquina de Estados Sequencial (1 -> 2 -> 3 -> 4)
+      const fsm = avaliarMaquinaDeEstados(
+        state.ativo, preco, poc, vah, val, imbRatio, imbLado, zscore, deltaAcum, sweepBackend, sinalBackend
+      );
 
+      atualizarPilulasEtapas(fsm.etapa, fsm.lado);
+
+      // Botão Remoto MT5
       const btnRobo = document.getElementById('btn-robo-toggle');
       const dotRobo = document.getElementById('robo-dot');
       const lblRobo = document.getElementById('robo-label');
@@ -654,6 +773,7 @@
         lblRobo.textContent = 'ROBÔ MT5: PAUSADO (OFF)';
       }
 
+      // Header Quote
       document.getElementById('header-price').textContent = `${cfg.currencyPrefix}${formatPrice(preco, cfg.decimals)}${cfg.unitSuffix}`;
       const diff = preco - poc;
       const sign = diff >= 0 ? '+' : '';
@@ -661,12 +781,14 @@
       varEl.textContent = `${sign}${cfg.currencyPrefix}${formatPrice(Math.abs(diff), cfg.decimals)}${cfg.unitSuffix} vs POC`;
       varEl.className = `mono text-xs font-semibold px-2 py-0.5 rounded ${diff >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`;
 
+      // KPI 1: POC & Linhas de Liquidez Ancoradas
       document.getElementById('kpi-poc').textContent = `${cfg.currencyPrefix}${formatPrice(poc, cfg.decimals)}${cfg.unitSuffix}`;
       document.getElementById('kpi-poc-dist').textContent = Math.abs(diff) <= cfg.step
         ? `${sign}${formatPrice(diff, cfg.decimals)}${cfg.unitSuffix} (No POC)`
         : `${sign}${formatPrice(diff, cfg.decimals)}${cfg.unitSuffix}`;
       document.getElementById('kpi-poc-vol').textContent = `VAH ${formatPrice(vah, cfg.decimals)} / VAL ${formatPrice(val, cfg.decimals)}`;
 
+      // KPI 2: Delta & Imbalance
       const deltaEl = document.getElementById('kpi-delta');
       deltaEl.textContent = `${deltaAcum >= 0 ? '+' : ''}${deltaAcum.toLocaleString('pt-BR')}`;
       deltaEl.className = `mono text-xl font-bold mt-1 ${deltaAcum >= 0 ? 'text-emerald-400' : 'text-purple-400'}`;
@@ -675,6 +797,7 @@
         ? 'Saldo comprador institucional dominante'
         : 'Pressão vendedora institucional dominante';
 
+      // KPI 3: Z-Score
       const zEl = document.getElementById('kpi-zscore');
       const zBadge = document.getElementById('kpi-zscore-badge');
       zEl.textContent = `${zscore >= 0 ? '+' : ''}${zscore.toFixed(2)} σ`;
@@ -690,72 +813,83 @@
         document.getElementById('kpi-zscore-sub').textContent = 'Elasticidade dentro da banda normal';
       }
 
+      // KPI 4: Status Filtro Sweep
       const sweepEl = document.getElementById('kpi-sweep');
       const posEl = document.getElementById('kpi-pos-mini');
       posEl.textContent = online ? 'MT5 LIVE' : 'OFFLINE';
       posEl.className = `mono text-xs font-bold ${online ? 'text-emerald-400' : 'text-slate-400'}`;
 
-      if (sweep === 'FAKE_SWEEP_SKIP') {
+      if (fsm.etapa === 2) {
         sweepEl.textContent = '1º SWEEP (SKIP)';
         sweepEl.className = 'mono text-lg font-bold mt-1 text-amber-400';
-        document.getElementById('kpi-sweep-sub').textContent = 'Sem agressão ASK no fundo';
-      } else if (sweep === 'REAL_REVERSAL') {
+        document.getElementById('kpi-sweep-sub').textContent = 'Armadilha sem Big Bubble • Entrada bloqueada';
+      } else if (fsm.etapa === 3) {
         sweepEl.textContent = '2º SWEEP (REAL)';
         sweepEl.className = 'mono text-lg font-bold mt-1 text-emerald-400';
         document.getElementById('kpi-sweep-sub').textContent = 'Big Bubble Institucional confirmada';
-      } else if (sweep === 'VACUO_LVN') {
+      } else if (fsm.etapa === 4) {
         sweepEl.textContent = 'VÁCUO LVN ATIVO';
         sweepEl.className = 'mono text-lg font-bold mt-1 text-fuchsia-300';
         document.getElementById('kpi-sweep-sub').textContent = 'Corredor livre de liquidez';
       } else {
         sweepEl.textContent = 'MONITORANDO';
         sweepEl.className = 'mono text-lg font-bold mt-1 text-cyan-300';
-        document.getElementById('kpi-sweep-sub').textContent = `Aguardando violação do VAL ${formatPrice(val, cfg.decimals)}`;
+        document.getElementById('kpi-sweep-sub').textContent = `Liquidez em VAL ${formatPrice(val, cfg.decimals)} / VAH ${formatPrice(vah, cfg.decimals)}`;
       }
 
+      // Barra de Leitura do Fluxo
       const flowEl = document.getElementById('flow-reading-text');
-      flowEl.textContent = (row.motivo_ia || 'Aguardando telemetria...').toUpperCase();
-      if (sinalIA === 'COMPRA') flowEl.className = 'font-semibold text-emerald-400 truncate';
-      else if (sinalIA === 'VENDA' || sweep === 'FAKE_SWEEP_SKIP') flowEl.className = 'font-semibold text-rose-400 truncate';
+      flowEl.textContent = fsm.justificativa.toUpperCase();
+      if (fsm.permissao === 'LIBERADO_COMPRA') flowEl.className = 'font-semibold text-emerald-400 truncate';
+      else if (fsm.permissao === 'LIBERADO_VENDA' || fsm.etapa === 2) flowEl.className = 'font-semibold text-rose-400 truncate';
       else flowEl.className = 'font-semibold text-amber-300 truncate';
 
+      // Copiloto IA Inferior
       const permEl = document.getElementById('ia-permissao');
       const bar = document.getElementById('ia-confidence-bar');
-      document.getElementById('ia-confidence').textContent = `Confiança: ${confiancaIA}%`;
-      bar.style.width = `${Math.max(12, confiancaIA)}%`;
+      document.getElementById('ia-confidence').textContent = `Confiança: ${fsm.confianca}%`;
+      bar.style.width = `${Math.max(12, fsm.confianca)}%`;
 
       if (!ctrl.robo_ativo) {
         permEl.textContent = 'PAUSADO (OFF)';
         permEl.className = 'mono text-lg font-bold mt-1 text-rose-400';
         bar.className = 'h-full transition-all duration-500 bg-rose-500';
-      } else if (sinalIA === 'COMPRA') {
+      } else if (fsm.permissao === 'LIBERADO_COMPRA') {
         permEl.textContent = 'LIBERADO_COMPRA';
         permEl.className = 'mono text-lg font-bold mt-1 text-emerald-400';
         bar.className = 'h-full transition-all duration-500 bg-emerald-400';
-      } else if (sinalIA === 'VENDA') {
+      } else if (fsm.permissao === 'LIBERADO_VENDA') {
         permEl.textContent = 'LIBERADO_VENDA';
         permEl.className = 'mono text-lg font-bold mt-1 text-rose-400';
         bar.className = 'h-full transition-all duration-500 bg-rose-500';
       } else {
         permEl.textContent = 'BLOQUEADO';
-        permEl.className = `mono text-lg font-bold mt-1 ${sweep === 'FAKE_SWEEP_SKIP' ? 'text-rose-400' : 'text-amber-400'}`;
-        bar.className = `h-full transition-all duration-500 ${sweep === 'FAKE_SWEEP_SKIP' ? 'bg-rose-500' : 'bg-amber-400'}`;
+        permEl.className = `mono text-lg font-bold mt-1 ${fsm.etapa === 2 ? 'text-rose-400' : 'text-amber-400'}`;
+        bar.className = `h-full transition-all duration-500 ${fsm.etapa === 2 ? 'bg-rose-500' : 'bg-amber-400'}`;
       }
 
-      document.getElementById('ia-estrategia').textContent = sweep;
-      document.getElementById('ia-justificativa').textContent = row.motivo_ia || 'Aguardando dados do MetaTrader 5...';
+      document.getElementById('ia-estrategia').textContent = fsm.tagCode;
+      document.getElementById('ia-justificativa').textContent = fsm.justificativa;
       document.getElementById('ia-ping-time').textContent = `Último Ping: ${
         row.atualizado_em ? new Date(row.atualizado_em).toLocaleTimeString('pt-BR') : '--:--:--'
       }`;
 
-      const dirVenda = (sinalIA === 'VENDA' || deltaAcum < 0);
-      const tpVal = preco > 0 ? (dirVenda ? preco - cfg.tpDist : preco + cfg.tpDist) : 0;
-      const slVal = preco > 0 ? (dirVenda ? preco + cfg.slDist : preco - cfg.slDist) : 0;
+      // Alvo (TP) e Stop (SL) coerentes com o lado da operação
+      let tpVal = 0, slVal = 0;
+      if (preco > 0) {
+        if (fsm.lado === 'VENDA') {
+          tpVal = fsm.etapa === 3 ? poc : val;
+          slVal = preco + cfg.slDist;
+        } else {
+          tpVal = fsm.etapa === 3 ? poc : vah;
+          slVal = preco - cfg.slDist;
+        }
+      }
       document.getElementById('ia-alvo').textContent = preco > 0 ? formatPrice(tpVal, cfg.decimals) : '--';
       document.getElementById('ia-stop').textContent = preco > 0 ? formatPrice(slVal, cfg.decimals) : '--';
 
       renderFootprintTable(row, preco);
-      desenharGraficoOrderFlow(val);
+      desenharGraficoOrderFlow(vah, val, fsm);
     }
 
     function renderFootprintTable(row, precoAtual) {
@@ -820,7 +954,10 @@
       }
     }
 
-    function desenharGraficoOrderFlow(valPreco) {
+    // =========================================================================
+    // CANVAS DO GRÁFICO (COM VAH / VAL ANCORADOS + BOLHAS DE SWEEP COMPRA/VENDA)
+    // =========================================================================
+    function desenharGraficoOrderFlow(vahPreco, valPreco, fsm) {
       const cfg = ASSET_CONFIGS[state.ativo];
       const row = state.telemetria[state.ativo] || {};
       const canvas = document.getElementById('orderflow-canvas');
@@ -839,8 +976,6 @@
 
       const precoAtual = Number(row.preco_atual || 100);
       const pocPreco = Number(row.preco_poc || precoAtual);
-      const sweep = (row.sweep_status || 'AGUARDANDO').toUpperCase();
-      const sinalIA = (row.sinal_ia || 'AGUARDANDO').toUpperCase();
 
       let candles = Array.isArray(row.candles_json) && row.candles_json.length > 3 ? row.candles_json : null;
       let profileLevels = Array.isArray(row.profile_json) && row.profile_json.length > 3 ? row.profile_json : null;
@@ -871,8 +1006,8 @@
         }
       }
 
-      let minPrice = Infinity;
-      let maxPrice = -Infinity;
+      let minPrice = Math.min(valPreco, pocPreco, precoAtual);
+      let maxPrice = Math.max(vahPreco, pocPreco, precoAtual);
       candles.forEach(c => {
         if (Number(c.l) < minPrice) minPrice = Number(c.l);
         if (Number(c.h) > maxPrice) maxPrice = Number(c.h);
@@ -881,8 +1016,6 @@
         if (Number(l.price) < minPrice) minPrice = Number(l.price);
         if (Number(l.price) > maxPrice) maxPrice = Number(l.price);
       });
-      if (valPreco < minPrice) minPrice = valPreco;
-      if (pocPreco > maxPrice) maxPrice = pocPreco;
 
       const padPrice = (maxPrice - minPrice) * 0.14 || cfg.step * 3;
       minPrice -= padPrice;
@@ -900,6 +1033,7 @@
 
       const priceToY = (p) => topPad + ((maxPrice - p) / (maxPrice - minPrice)) * plotH;
 
+      // Grid & Eixo de Preço
       ctx.font = '11px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       for (let g = 0; g <= 6; g++) {
@@ -916,10 +1050,24 @@
         ctx.fillText(formatPrice(p, cfg.decimals), width - rightAxisW + 6, y + 4);
       }
 
+      // Linha VAH / LIQUIDEZ TOPO (Venda)
+      const yVAH = priceToY(vahPreco);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(chartLeftX, yVAH);
+      ctx.lineTo(chartRightX, yVAH);
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText(`VAH / LIQUIDEZ TOPO ${formatPrice(vahPreco, cfg.decimals)}`, chartLeftX + 6, yVAH - 5);
+      ctx.restore();
+
+      // Linha VAL / LIQUIDEZ FUNDO (Compra)
       const yVAL = priceToY(valPreco);
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.70)';
       ctx.beginPath();
       ctx.moveTo(chartLeftX, yVAL);
       ctx.lineTo(chartRightX, yVAL);
@@ -928,6 +1076,7 @@
       ctx.fillText(`VAL / LIQUIDEZ ${formatPrice(valPreco, cfg.decimals)}`, chartLeftX + 6, yVAL - 5);
       ctx.restore();
 
+      // Linha POC Magenta Pontilhada
       const yPOC = priceToY(pocPreco);
       ctx.save();
       ctx.setLineDash([3, 3]);
@@ -939,6 +1088,7 @@
       ctx.stroke();
       ctx.restore();
 
+      // Candlesticks M1 + Bolhas de Sweep (Etapas 2 e 3)
       const numCandles = candles.length;
       const candleSlotW = (chartRightX - chartLeftX) / Math.max(numCandles + 1, 18);
       const bodyW = Math.max(6, candleSlotW * 0.62);
@@ -972,11 +1122,15 @@
           ctx.fillText(lblHora, xCenter, height - 10);
         }
 
+        // Bolhas na vela atual conforme a Etapa (2 = SKIP, 3 = BIG BUBBLE)
         if (idx === numCandles - 1) {
-          if (sweep === 'FAKE_SWEEP_SKIP') {
+          const ehTopo = fsm.lado === 'VENDA';
+          const yBubble = ehTopo ? yH : yL;
+
+          if (fsm.etapa === 2) {
             ctx.fillStyle = 'rgba(255, 60, 90, 0.25)';
             ctx.beginPath();
-            ctx.arc(xCenter, yL, 12, 0, Math.PI * 2);
+            ctx.arc(xCenter, yBubble, 12, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#ff3c5a';
             ctx.lineWidth = 1.5;
@@ -984,47 +1138,48 @@
 
             ctx.fillStyle = '#fda4af';
             ctx.textAlign = 'center';
-            ctx.fillText('✕ SKIP (STOPS)', xCenter, yL + 22);
-          } else if (sweep === 'REAL_REVERSAL' || sinalIA === 'COMPRA') {
-            const grad = ctx.createRadialGradient(xCenter, yL, 2, xCenter, yL, 22);
+            ctx.fillText('✕ SKIP (STOPS)', xCenter, ehTopo ? yBubble - 16 : yBubble + 22);
+          } else if (fsm.etapa === 3 && !ehTopo) {
+            const grad = ctx.createRadialGradient(xCenter, yBubble, 2, xCenter, yBubble, 22);
             grad.addColorStop(0, 'rgba(0, 230, 64, 0.85)');
             grad.addColorStop(1, 'rgba(0, 230, 64, 0.05)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.arc(xCenter, yL, 22, 0, Math.PI * 2);
+            ctx.arc(xCenter, yBubble, 22, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.strokeStyle = '#00e640';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(xCenter, yL, 13, 0, Math.PI * 2);
+            ctx.arc(xCenter, yBubble, 13, 0, Math.PI * 2);
             ctx.stroke();
 
             ctx.fillStyle = '#6ee7b7';
             ctx.textAlign = 'center';
-            ctx.fillText('● BIG BUY BUBBLE', xCenter, yL + 26);
-          } else if (sinalIA === 'VENDA') {
-            const grad = ctx.createRadialGradient(xCenter, yH, 2, xCenter, yH, 22);
-            grad.addColorStop(0, 'rgba(168, 85, 247, 0.85)');
-            grad.addColorStop(1, 'rgba(168, 85, 247, 0.05)');
+            ctx.fillText('● BIG BUY BUBBLE', xCenter, yBubble + 26);
+          } else if (fsm.etapa === 3 && ehTopo) {
+            const grad = ctx.createRadialGradient(xCenter, yBubble, 2, xCenter, yBubble, 22);
+            grad.addColorStop(0, 'rgba(217, 70, 239, 0.85)');
+            grad.addColorStop(1, 'rgba(217, 70, 239, 0.05)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.arc(xCenter, yH, 22, 0, Math.PI * 2);
+            ctx.arc(xCenter, yBubble, 22, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.strokeStyle = '#a855f7';
+            ctx.strokeStyle = '#d946ef';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(xCenter, yH, 13, 0, Math.PI * 2);
+            ctx.arc(xCenter, yBubble, 13, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.fillStyle = '#d8b4fe';
+            ctx.fillStyle = '#f0abfc';
             ctx.textAlign = 'center';
-            ctx.fillText('● BIG SELL BUBBLE', xCenter, yH - 16);
+            ctx.fillText('● BIG SELL BUBBLE', xCenter, yBubble - 16);
           }
         }
       });
 
+      // Colunas VOLUME e DELTA
       const volBaseX = chartRightX + 14;
       const maxVol = Math.max(...profileLevels.map(l => Number(l.vol) || 0), 1);
       const maxAbsDelta = Math.max(...profileLevels.map(l => Math.abs(Number(l.delta) || 0)), 1);
@@ -1069,6 +1224,7 @@
         }
       });
 
+      // Badge do Preço Atual
       const yCurr = priceToY(precoAtual);
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(width - rightAxisW + 2, yCurr - 9, rightAxisW - 4, 18);
@@ -1079,8 +1235,7 @@
     }
 
     function atualizarRelogioBrasilia() {
-      const agora = new Date();
-      const fmt = agora.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      const fmt = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' });
       document.getElementById('brt-clock').textContent = `${fmt} BRT`;
     }
 
